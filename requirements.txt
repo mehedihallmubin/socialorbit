@@ -1,0 +1,2 @@
+# Only one dependency. Everything else is Python standard library.
+playwright

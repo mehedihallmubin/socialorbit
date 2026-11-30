@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SocialOrbit</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1>SocialOrbit</h1>
+  <p id="status">Loading…</p>
+</header>
+
+<main>
+  <section>
+    <h2>Accounts</h2>
+    <form id="add-account">
+      <input id="acc-name" placeholder="Name (e.g. Facebook)" required>
+      <input id="acc-url" placeholder="https://www.facebook.com" required>
+      <button type="submit">Add account</button>
+    </form>
+    <p class="hint">Add a site, click Open, log in once in the browser window. The login stays saved on this PC.</p>
+    <ul id="accounts"></ul>
+  </section>
+
+  <section>
+    <h2>Compose a post</h2>
+    <textarea id="post-text" rows="4" placeholder="Write your post…"></textarea>
+    <div class="row">
+      <input type="file" id="post-media">
+    </div>
+    <div id="post-accounts" class="checklist"></div>
+    <button id="send-post">Post now</button>
+    <div class="row">
+      <input type="datetime-local" id="post-time" disabled>
+      <button id="schedule-post" disabled>Schedule — Coming soon</button>
+    </div>
+    <p class="hint">Posts go out one account at a time, slowly, like a person. Never all at once.</p>
+    <p class="hint">Scheduling is coming soon. Later, the files for scheduled posts will live in Google Drive and the agent will fetch them from there.</p>
+  </section>
+
+  <section>
+    <h2>Notifications &amp; comments</h2>
+    <button id="collect-now">Collect now</button>
+    <ul id="notifications"></ul>
+  </section>
+
+  <section>
+    <h2>Sent posts</h2>
+    <ul id="posts"></ul>
+  </section>
+
+  <section>
+    <h2>Activity log</h2>
+    <ul id="activity"></ul>
+  </section>
+</main>
+
+<script src="/app.js"></script>
+</body>
+</html>
