@@ -123,6 +123,82 @@ python app.py
 | `requirements.txt` | One dependency: playwright |
 | `build.bat` | Builds `dist\SocialOrbit.exe` on Windows |
 
+## Safety & Security Guide
+
+SocialOrbit runs on your own PC and holds your logged-in sessions,
+so treat the PC and the data folder like your passwords.
+
+**Keep it local**
+- The dashboard binds to `127.0.0.1` only (http://127.0.0.1:8765).
+  It is meant for this PC alone - never port-forward it, never put
+  it behind a tunnel or public reverse proxy, and never change the
+  bind address to `0.0.0.0`. Anyone who can reach the dashboard
+  can post as you.
+- Keep your firewall on. SocialOrbit needs no inbound rules; if
+  Windows asks to allow it through the firewall for public networks,
+  say no.
+
+**Protect your logins**
+- SocialOrbit stores no passwords and no API keys. Logins live in
+  the Chromium profile inside the data folder
+  (`%APPDATA%\SocialOrbit` on Windows). Anyone who copies that
+  folder can act as you on those sites - never share it, never
+  commit it, never upload it anywhere. `.gitignore` already
+  excludes profiles, sessions and databases from the repo.
+- Never put passwords, tokens or API keys into the code, the
+  Brain, posts, or this repository. If a secret ever lands in a
+  commit, treat it as leaked: change it immediately, then clean
+  the history.
+- Use strong, unique passwords and two-factor authentication on
+  every account you connect.
+
+**Install safely**
+- Only download SocialOrbit from the official repository:
+  https://github.com/mehedihallmubin/socialorbit
+- Verify what you downloaded: compare the files with the repo,
+  and be suspicious of "prebuilt" copies from other sites, chats
+  or file-sharing links - a modified copy could steal your
+  sessions. Building from source with `build.bat` is the safest
+  route.
+- Keep Python, Playwright and Chromium updated
+  (`pip install -U playwright`, then
+  `python -m playwright install chromium`) so browser security
+  fixes reach you.
+
+**Autopilot and platform rules**
+- Autopilot is OFF by default and posts slowly, one account at a
+  time, with pacing gaps and daily caps. Keep it that way: fast,
+  parallel or round-the-clock posting is what gets accounts
+  flagged or banned.
+- Automated posting can conflict with a platform's terms of
+  service. You are responsible for your accounts: use your own
+  accounts only, post your own content, respect each site's
+  rules, and accept that a platform may limit or ban an account
+  that behaves like a bot. SocialOrbit will not bypass CAPTCHAs
+  or identity checks - do those yourself.
+
+**Backups**
+- Back up the data folder (`%APPDATA%\SocialOrbit`) somewhere
+  private (encrypted drive or folder). It holds your database,
+  Brain rules and logins. Keep the backup as private as the
+  original.
+
+**If an account is compromised**
+1. Stop SocialOrbit and disconnect the PC from the internet if
+   something is actively posting without you.
+2. From a clean device, change the account password and revoke
+   active sessions on that platform.
+3. Turn on / reset two-factor authentication.
+4. Delete the Chromium profile in the data folder and log in
+   fresh only after the password change.
+5. Check the Activity log in the dashboard to see what was done.
+
+**Reporting security issues**
+- Do not open a public issue with exploit details. Use GitHub's
+  private vulnerability reporting on the repository (Security tab
+  -> "Report a vulnerability") if available, or contact the
+  maintainer privately first. See `SECURITY.md`.
+
 ## Open source
 
 SocialOrbit is open source under the MIT License (see `LICENSE`).
