@@ -14,8 +14,8 @@ if errorlevel 1 (
 )
 
 echo Installing dependencies...
-pip install --upgrade pip
-pip install -r requirements.txt
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 if errorlevel 1 (
   echo pip install failed. Check your internet connection and try again.
   pause
@@ -31,8 +31,8 @@ if errorlevel 1 (
 )
 
 echo Building SocialOrbit.exe...
-pip install pyinstaller
-pyinstaller --noconfirm --clean --onefile --name SocialOrbit --collect-all playwright --add-data "dashboard;dashboard" app.py
+python -m pip install pyinstaller
+python -m PyInstaller --noconfirm --clean --onefile --name SocialOrbit --collect-all playwright --add-data "dashboard;dashboard" app.py
 if errorlevel 1 (
   echo Build failed. Read the messages above.
   pause

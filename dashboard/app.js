@@ -18,8 +18,19 @@ function esc(text) {
   return div.innerHTML;
 }
 
-function setSummary(id, text) { const el = $(id); if (el) el.textContent = text; }
+function setSummary(id, text) {
+  const el = $(id); if (el) el.textContent = text;
+  /* Mirror card summaries into the filled detail zone footer. */
+  if (id.indexOf("sum-") === 0) {
+    const st = document.querySelector('[data-state="' + id.slice(4) + '"]');
+    if (st) st.textContent = text;
+  }
+}
 function count(n, one, many) { return n + " " + (n === 1 ? one : many); }
+
+/* Shared state - declared before refreshAll() first runs. */
+let brainData = { global: {}, accounts: {} };
+let accountCache = [];
 
 /* Theme picker: CSS variables do the rest; choice is remembered. */
 function applyTheme(name) {
@@ -64,6 +75,13 @@ function renderList(list, items, emptyText, buildItem) {
 async function refreshStatus() {
   try {
     const s = await api("/api/status");
+    /* Stats strip mirrors the same real status numbers. */
+    setSummary("stat-accounts", s.accounts);
+    setSummary("stat-enabled", s.enabled + " on");
+    setSummary("stat-autopilot", s.autopilot ? "ON" : "OFF");
+    setSummary("stat-queued", s.queued_posts);
+    setSummary("stat-scheduled", s.scheduled_items);
+    setSummary("stat-unseen", s.unseen);
     if (!s.accounts) {
       $("status").textContent =
         "No accounts yet — add your first account below to get started.";
@@ -283,8 +301,6 @@ refreshAll();
 setInterval(refreshAll, 60000);
 
 /* ---- v2 autopilot dashboard ---- */
-let brainData = { global: {}, accounts: {} };
-let accountCache = [];
 
 async function refreshSettings() {
   const s = await api("/api/settings");

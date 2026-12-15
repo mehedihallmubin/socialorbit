@@ -14,9 +14,11 @@ analytics) - but it is **OFF by default**. Nothing posts by itself
 until you switch Autopilot ON in the dashboard, and even then only
 QC-passed items, slowly, inside your posting windows.
 
-The dashboard is one clean page of small option cards - each card
-shows a one-line summary, and its edit form opens only when you
-click **Open/Edit**. Pick a premium theme in the header: Dark,
+The dashboard is one compact page that fills your screen: a live
+stats strip (accounts, autopilot, queue, schedule, unseen) over a
+grid of option cards. Each card shows a summary and what it does,
+and its edit form opens only when you click **Open/Edit**. Pick a
+premium theme in the header: Dark,
 Light, Midnight Gold, Royal Purple or Emerald Noir (remembered
 on your PC).
 

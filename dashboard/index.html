@@ -38,6 +38,16 @@
   </div>
 </header>
 
+
+<section class="stats" aria-label="Overview">
+  <div class="stat"><span class="stat-label">Accounts</span><strong id="stat-accounts">–</strong><span class="stat-sub" id="stat-enabled">– on</span></div>
+  <div class="stat"><span class="stat-label">Autopilot</span><strong id="stat-autopilot">–</strong><span class="stat-sub">posts by itself only when ON</span></div>
+  <div class="stat"><span class="stat-label">Queued posts</span><strong id="stat-queued">–</strong><span class="stat-sub">waiting to go out</span></div>
+  <div class="stat"><span class="stat-label">Scheduled</span><strong id="stat-scheduled">–</strong><span class="stat-sub">QC-passed pipeline items</span></div>
+  <div class="stat"><span class="stat-label">Unseen</span><strong id="stat-unseen">–</strong><span class="stat-sub">notifications to check</span></div>
+  <div class="stat stat-flow"><span class="stat-label">Workflow</span><div class="flow"><span>Research</span><i>→</i><span>Draft</span><i>→</i><span>QC</span><i>→</i><span>Schedule</span><i>→</i><span>Post</span></div><span class="stat-sub">human-paced, one account at a time</span></div>
+</section>
+
 <main id="board">
   <!-- Each section is a compact card: icon, name, one-line summary.
        The edit form stays hidden until Open/Edit is clicked. -->
@@ -48,6 +58,8 @@
       <div class="card-titles"><h2>Accounts</h2><p class="summary" id="sum-accounts">Loading…</p></div>
       <button type="button" class="toggle" aria-expanded="false">Open</button>
     </div>
+    <div class="card-detail" data-detail="accounts"><p>Your social accounts, logged in once inside the app browser. No passwords stored.</p><div class="chips"><span class="chip">Login saved on this PC</span><span class="chip">On / off per account</span><span class="chip">No API keys</span></div><div class="detail-foot"><span class="detail-state" data-state="accounts"></span><span class="detail-action">Click Open to manage</span></div></div>
+    
     <div class="card-body" hidden>
       <form id="add-account">
         <input id="acc-name" placeholder="Name (e.g. Facebook)" required>
@@ -65,6 +77,8 @@
       <div class="card-titles"><h2>Compose</h2><p class="summary" id="sum-compose">Write a post, send it now</p></div>
       <button type="button" class="toggle" aria-expanded="false">Open</button>
     </div>
+    <div class="card-detail" data-detail="compose"><p>Write once, post now to the accounts you pick — sent slowly, like a person.</p><div class="chips"><span class="chip">Text + media</span><span class="chip">Pick accounts</span><span class="chip">One at a time</span></div><div class="detail-foot"><span class="detail-state" data-state="compose"></span><span class="detail-action">Click Open to manage</span></div></div>
+    
     <div class="card-body" hidden>
       <textarea id="post-text" rows="4" placeholder="Write your post…"></textarea>
       <div class="row"><input type="file" id="post-media"></div>
@@ -81,6 +95,8 @@
       <div class="card-titles"><h2>Autopilot</h2><p class="summary" id="sum-autopilot">Loading…</p></div>
       <button type="button" class="toggle" aria-expanded="false">Edit</button>
     </div>
+    <div class="card-detail" data-detail="autopilot"><p>Due, QC-passed items post by themselves inside your Brain windows. OFF by default.</p><div class="chips"><span class="chip">Min gap pacing</span><span class="chip">Daily cap</span><span class="chip">Posting windows</span></div><div class="detail-foot"><span class="detail-state" data-state="autopilot"></span><span class="detail-action">Click Edit to manage</span></div></div>
+    
     <div class="card-body" hidden>
       <p class="hint">When ON, due pipeline items that passed QC are posted automatically, slowly, inside your Brain posting windows. When OFF (default), nothing posts by itself - draft and QC only.</p>
       <div class="row"><button id="autopilot-toggle">Autopilot: OFF</button></div>
@@ -98,6 +114,8 @@
       <div class="card-titles"><h2>Brain</h2><p class="summary" id="sum-brain">Rules for the autopilot</p></div>
       <button type="button" class="toggle" aria-expanded="false">Edit</button>
     </div>
+    <div class="card-detail" data-detail="brain"><p>The rules the autopilot reads before every run — global plus per-account.</p><div class="chips"><span class="chip">Niche</span><span class="chip">Hook formats</span><span class="chip">Banned words</span><span class="chip">Windows</span></div><div class="detail-foot"><span class="detail-state" data-state="brain"></span><span class="detail-action">Click Edit to manage</span></div></div>
+    
     <div class="card-body" hidden>
       <p class="hint">The autopilot reads these rules before every run. Global rules apply to all accounts; account rules add to them.</p>
       <select id="brain-scope"><option value="">Global (all accounts)</option></select>
@@ -116,6 +134,8 @@
       <div class="card-titles"><h2>Research</h2><p class="summary" id="sum-research">Topic queue</p></div>
       <button type="button" class="toggle" aria-expanded="false">Open</button>
     </div>
+    <div class="card-detail" data-detail="research"><p>Topic ideas from you and the RSS feeds you follow, scored against your Brain.</p><div class="chips"><span class="chip">Manual topics</span><span class="chip">RSS / Atom feeds</span><span class="chip">Brain-fit score</span></div><div class="detail-foot"><span class="detail-state" data-state="research"></span><span class="detail-action">Click Open to manage</span></div></div>
+    
     <div class="card-body" hidden>
       <form id="add-topic">
         <input id="topic-title" placeholder="Topic idea" required>
@@ -138,6 +158,8 @@
       <div class="card-titles"><h2>Content pipeline</h2><p class="summary" id="sum-pipeline">Idea to posted, with QC</p></div>
       <button type="button" class="toggle" aria-expanded="false">Open</button>
     </div>
+    <div class="card-detail" data-detail="pipeline"><p>Every post moves idea → draft → QC → scheduled → posted. QC failure blocks scheduling unless you override.</p><div class="chips"><span class="chip">Manager QC gate</span><span class="chip">Override is logged</span><span class="chip">Draft edit resets QC</span></div><div class="detail-foot"><span class="detail-state" data-state="pipeline"></span><span class="detail-action">Click Open to manage</span></div></div>
+    
     <div class="card-body" hidden>
       <p class="hint">Idea, draft, QC, scheduled, posted. The manager QC check uses your Brain rules and blocks scheduling when it fails, unless you override.</p>
       <input id="content-title" placeholder="Title / idea">
@@ -154,6 +176,8 @@
       <div class="card-titles"><h2>Scheduling queue</h2><p class="summary" id="sum-queue">Nothing scheduled</p></div>
       <button type="button" class="toggle" aria-expanded="false">Open</button>
     </div>
+    <div class="card-detail" data-detail="queue"><p>What is scheduled next, and when it will go out while Autopilot is ON.</p><div class="chips"><span class="chip">Next post first</span><span class="chip">Brain windows</span><span class="chip">Pacing respected</span></div><div class="detail-foot"><span class="detail-state" data-state="queue"></span><span class="detail-action">Click Open to manage</span></div></div>
+    
     <div class="card-body" hidden>
       <ul id="queue"></ul>
     </div>
@@ -165,6 +189,8 @@
       <div class="card-titles"><h2>Analytics</h2><p class="summary" id="sum-analytics">Your real numbers</p></div>
       <button type="button" class="toggle" aria-expanded="false">Open</button>
     </div>
+    <div class="card-detail" data-detail="analytics"><p>Your real numbers only — logged by you or imported by CSV. Nothing estimated.</p><div class="chips"><span class="chip">7-day summary</span><span class="chip">Best posting block</span><span class="chip">CSV import</span></div><div class="detail-foot"><span class="detail-state" data-state="analytics"></span><span class="detail-action">Click Open to manage</span></div></div>
+    
     <div class="card-body" hidden>
       <p id="analytics-summary" class="hint">No analytics logged yet.</p>
       <div class="row">
@@ -186,6 +212,8 @@
       <div class="card-titles"><h2>Notifications</h2><p class="summary" id="sum-notifications">Comments and alerts</p></div>
       <button type="button" class="toggle" aria-expanded="false">Open</button>
     </div>
+    <div class="card-detail" data-detail="notifications"><p>Comments and alerts collected from your accounts, with replies queued slowly.</p><div class="chips"><span class="chip">Collect on demand</span><span class="chip">Mark seen</span><span class="chip">Reply queue</span></div><div class="detail-foot"><span class="detail-state" data-state="notifications"></span><span class="detail-action">Click Open to manage</span></div></div>
+    
     <div class="card-body" hidden>
       <button id="collect-now">Collect now</button>
       <ul id="notifications"></ul>
@@ -198,6 +226,8 @@
       <div class="card-titles"><h2>Sent posts</h2><p class="summary" id="sum-posts">Nothing sent yet</p></div>
       <button type="button" class="toggle" aria-expanded="false">Open</button>
     </div>
+    <div class="card-detail" data-detail="posts"><p>Everything already sent, with its status and time.</p><div class="chips"><span class="chip">Status per post</span><span class="chip">Errors shown</span><span class="chip">Latest first</span></div><div class="detail-foot"><span class="detail-state" data-state="posts"></span><span class="detail-action">Click Open to manage</span></div></div>
+    
     <div class="card-body" hidden>
       <ul id="posts"></ul>
     </div>
@@ -209,6 +239,8 @@
       <div class="card-titles"><h2>Activity log</h2><p class="summary" id="sum-activity">Latest events</p></div>
       <button type="button" class="toggle" aria-expanded="false">Open</button>
     </div>
+    <div class="card-detail" data-detail="activity"><p>A plain log of what SocialOrbit did and when.</p><div class="chips"><span class="chip">Posts</span><span class="chip">Collections</span><span class="chip">Replies</span><span class="chip">Errors</span></div><div class="detail-foot"><span class="detail-state" data-state="activity"></span><span class="detail-action">Click Open to manage</span></div></div>
+    
     <div class="card-body" hidden>
       <ul id="activity"></ul>
     </div>
