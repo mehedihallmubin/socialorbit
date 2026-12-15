@@ -18,6 +18,37 @@ function esc(text) {
   return div.innerHTML;
 }
 
+function setSummary(id, text) { const el = $(id); if (el) el.textContent = text; }
+function count(n, one, many) { return n + " " + (n === 1 ? one : many); }
+
+/* Theme picker: CSS variables do the rest; choice is remembered. */
+function applyTheme(name) {
+  document.documentElement.dataset.theme = name;
+  try { localStorage.setItem("socialorbit_theme", name); } catch (e) {}
+  document.querySelectorAll("[data-theme-pick]").forEach((b) =>
+    b.setAttribute("aria-pressed", b.dataset.themePick === name ? "true" : "false"));
+}
+document.querySelectorAll("[data-theme-pick]").forEach((b) =>
+  b.addEventListener("click", () => applyTheme(b.dataset.themePick)));
+applyTheme(document.documentElement.dataset.theme || "midnight-gold");
+
+/* Compact cards: edit forms stay hidden until Open/Edit is clicked.
+   ?open=brain,queue opens cards by link (handy for previews). */
+const openParam = (new URLSearchParams(location.search).get("open") || "").split(",");
+document.querySelectorAll(".card").forEach((card) => {
+  const btn = card.querySelector(".toggle");
+  const body = card.querySelector(".card-body");
+  const label = btn.textContent;
+  function setOpen(open) {
+    card.classList.toggle("open", open);
+    body.hidden = !open;
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    btn.textContent = open ? "Close" : label;
+  }
+  btn.addEventListener("click", () => setOpen(body.hidden));
+  if (openParam.indexOf(card.dataset.card) >= 0) setOpen(true);
+});
+
 /* Fill a <ul>: empty message when there are no items, otherwise one
    <li> per item built by buildItem. Returns false when empty. */
 function renderList(list, items, emptyText, buildItem) {
@@ -56,6 +87,13 @@ async function refreshAccounts() {
   list.innerHTML = "";
   const picks = $("post-accounts");
   picks.innerHTML = "";
+  setSummary("sum-accounts", accounts.length
+    ? count(accounts.length, "account", "accounts") + " · " +
+      accounts.filter((a) => a.enabled).length + " on"
+    : "No accounts yet — open to add one");
+  setSummary("sum-compose", accounts.length
+    ? "Post now to " + count(accounts.filter((a) => a.enabled).length, "account", "accounts")
+    : "Add an account first");
   if (!accounts.length) {
     list.innerHTML = "<li class=\"empty\">No accounts yet. Add a site above, " +
       "then click Open and log in once.</li>";
@@ -100,6 +138,9 @@ async function refreshAccounts() {
 
 async function refreshNotifications() {
   const items = await api("/api/notifications");
+  setSummary("sum-notifications", items.length
+    ? count(items.length, "notification", "notifications")
+    : "None yet — open to collect");
   const list = $("notifications");
   const shown = renderList(list, items.slice(0, 50),
     "No notifications yet — click “Collect now” to check your accounts.", (n) => {
@@ -139,6 +180,9 @@ async function refreshNotifications() {
 
 async function refreshPosts() {
   const posts = await api("/api/posts");
+  setSummary("sum-posts", posts.length
+    ? count(posts.length, "post", "posts") + " · latest " + posts[0].status
+    : "Nothing sent yet");
   renderList($("posts"), posts.slice(0, 30), "No posts yet. Write a post above and pick an account to send it.", (p) => {
     const li = document.createElement("li");
     li.style.display = "block";
@@ -154,6 +198,7 @@ async function refreshPosts() {
 
 async function refreshActivity() {
   const items = await api("/api/activity");
+  setSummary("sum-activity", items.length ? items[0].message : "No activity yet");
   renderList($("activity"), items.slice(0, 50), "No activity yet. Your posts, collections and replies will show up here.", (a) => {
     const li = document.createElement("li");
     li.style.display = "block";
@@ -247,6 +292,8 @@ async function refreshSettings() {
   const btn = $("autopilot-toggle");
   btn.textContent = "Autopilot: " + (on ? "ON" : "OFF");
   btn.className = on ? "" : "danger";
+  setSummary("sum-autopilot", (on ? "ON" : "OFF") + " · gap " +
+    s.min_gap_minutes + " min · max " + s.max_per_day_per_account + "/day");
   $("set-gap").value = s.min_gap_minutes;
   $("set-maxday").value = s.max_per_day_per_account;
 }
@@ -263,6 +310,10 @@ async function refreshBrain() {
     scope.appendChild(opt);
   });
   scope.value = current;
+  const g = brainData.global || {};
+  setSummary("sum-brain", g.niche
+    ? g.niche.split("\n")[0].slice(0, 60)
+    : "Not set yet — open to write your rules");
   fillBrain();
 }
 
@@ -298,6 +349,10 @@ async function refreshTopics() {
       refreshAll();
     }));
   const topics = await api("/api/topics");
+  setSummary("sum-research", topics.length
+    ? count(topics.length, "topic", "topics") + " · " +
+      count(feeds.length, "feed", "feeds")
+    : "No topics yet — open to add");
   renderList($("topics"), topics.slice(0, 50),
     "No topics yet. Add one above or fetch from a feed.", (t) => {
       const li = document.createElement("li");
@@ -337,6 +392,10 @@ function accountChecks(containerId) {
 async function refreshContent() {
   accountChecks("content-accounts");
   const items = await api("/api/content");
+  setSummary("sum-pipeline", items.length
+    ? count(items.length, "item", "items") + " · " +
+      items.filter((i) => i.stage === "scheduled").length + " scheduled"
+    : "Empty — open to add an idea");
   renderList($("content"), items.slice(0, 50),
     "Pipeline is empty. Add an idea above, or make content from a topic.",
     (it) => {
@@ -408,6 +467,9 @@ async function refreshContent() {
       refreshAll();
     }));
   const queue = await api("/api/queue");
+  setSummary("sum-queue", queue.length
+    ? count(queue.length, "post", "posts") + " waiting · next " + queue[0].scheduled_at
+    : "Nothing scheduled");
   renderList($("queue"), queue,
     "Nothing scheduled. Schedule a QC-passed item from the pipeline.",
     (it) => {
@@ -421,6 +483,9 @@ async function refreshContent() {
 async function refreshAnalytics() {
   const data = await api("/api/analytics");
   const s = data.summary;
+  setSummary("sum-analytics", s.entries
+    ? "7 days: " + s.views_7d + " views · " + s.likes_7d + " likes"
+    : "No numbers logged yet");
   $("analytics-summary").textContent = s.entries
     ? "Last 7 days: " + s.views_7d + " views, " + s.likes_7d + " likes, " +
       s.comments_7d + " comments (" + s.entries + " entries)." +

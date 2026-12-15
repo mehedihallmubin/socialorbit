@@ -1,130 +1,221 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="midnight-gold">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SocialOrbit</title>
+<script>
+/* Apply saved theme before first paint (no flash). ?theme= wins,
+   so a theme can be previewed/shared by link. */
+(function () {
+  var themes = ["dark", "light", "midnight-gold", "royal-purple", "emerald-noir"];
+  var q = new URLSearchParams(location.search).get("theme");
+  var saved = null;
+  try { saved = localStorage.getItem("socialorbit_theme"); } catch (e) {}
+  var t = themes.indexOf(q) >= 0 ? q
+        : themes.indexOf(saved) >= 0 ? saved : "midnight-gold";
+  document.documentElement.dataset.theme = t;
+})();
+</script>
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <header>
-  <h1>SocialOrbit</h1>
-  <p id="status">Loading…</p>
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-24 12 12)"/><circle cx="20.4" cy="7.6" r="1.4" fill="currentColor" stroke="none"/></svg>
+    <div>
+      <h1>SocialOrbit</h1>
+      <p id="status">Loading…</p>
+    </div>
+  </div>
+  <div class="theme-picker" role="group" aria-label="Theme">
+    <span class="theme-label">Theme</span>
+    <button type="button" class="swatch" data-theme-pick="dark" title="Dark" aria-label="Dark theme"><i style="--a:#0b0f17;--b:#3b82f6"></i>Dark</button>
+    <button type="button" class="swatch" data-theme-pick="light" title="Light" aria-label="Light theme"><i style="--a:#fafaf9;--b:#a16207"></i>Light</button>
+    <button type="button" class="swatch" data-theme-pick="midnight-gold" title="Midnight Gold" aria-label="Midnight Gold theme"><i style="--a:#0a0906;--b:#d4af37"></i>Midnight Gold</button>
+    <button type="button" class="swatch" data-theme-pick="royal-purple" title="Royal Purple" aria-label="Royal Purple theme"><i style="--a:#160b2e;--b:#a78bfa"></i>Royal Purple</button>
+    <button type="button" class="swatch" data-theme-pick="emerald-noir" title="Emerald Noir" aria-label="Emerald Noir theme"><i style="--a:#04120d;--b:#10b981"></i>Emerald Noir</button>
+  </div>
 </header>
 
-<main>
-  <section>
-    <h2>Accounts</h2>
-    <form id="add-account">
-      <input id="acc-name" placeholder="Name (e.g. Facebook)" required>
-      <input id="acc-url" placeholder="https://www.facebook.com" required>
-      <button type="submit">Add account</button>
-    </form>
-    <p class="hint">Add a site, click Open, log in once in the browser window. The login stays saved on this PC.</p>
-    <ul id="accounts"></ul>
-  </section>
+<main id="board">
+  <!-- Each section is a compact card: icon, name, one-line summary.
+       The edit form stays hidden until Open/Edit is clicked. -->
 
-  <section>
-    <h2>Compose a post</h2>
-    <textarea id="post-text" rows="4" placeholder="Write your post…"></textarea>
-    <div class="row">
-      <input type="file" id="post-media">
+  <section class="card" data-card="accounts">
+    <div class="card-head">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.6M17.8 15.3c2 .6 3.3 2.2 3.8 4.7"/></svg>
+      <div class="card-titles"><h2>Accounts</h2><p class="summary" id="sum-accounts">Loading…</p></div>
+      <button type="button" class="toggle" aria-expanded="false">Open</button>
     </div>
-    <div id="post-accounts" class="checklist"></div>
-    <button id="send-post">Post now</button>
-    <p class="hint">Posts go out one account at a time, slowly, like a person. Never all at once.</p>
-    <p class="hint">To schedule, use the Content pipeline below: idea, draft, QC check, then schedule.</p>
-  </section>
-
-
-  <section>
-    <h2><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>Autopilot</h2>
-    <p class="hint">When ON, due pipeline items that passed QC are posted automatically, slowly, inside your Brain posting windows. When OFF (default), nothing posts by itself - draft and QC only.</p>
-    <div class="row">
-      <button id="autopilot-toggle">Autopilot: OFF</button>
-    </div>
-    <div class="row">
-      <label>Min gap per account (minutes)<input type="number" id="set-gap" min="0"></label>
-      <label>Max posts per day per account<input type="number" id="set-maxday" min="0"></label>
-      <button id="save-settings" class="small">Save pacing</button>
+    <div class="card-body" hidden>
+      <form id="add-account">
+        <input id="acc-name" placeholder="Name (e.g. Facebook)" required>
+        <input id="acc-url" placeholder="https://www.facebook.com" required>
+        <button type="submit">Add account</button>
+      </form>
+      <p class="hint">Add a site, click Open, log in once in the browser window. The login stays saved on this PC.</p>
+      <ul id="accounts"></ul>
     </div>
   </section>
 
-  <section>
-    <h2><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a4 4 0 0 1 4 4c2 0 3 1.5 3 3.5 0 1-.4 1.9-1 2.5.6.6 1 1.5 1 2.5 0 2-1 3.5-3 3.5a4 4 0 0 1-4 2z"/><path d="M12 3a4 4 0 0 0-4 4c-2 0-3 1.5-3 3.5 0 1 .4 1.9 1 2.5-.6.6-1 1.5-1 2.5 0 2 1 3.5 3 3.5a4 4 0 0 0 4 2z"/></svg>Brain — rules for the autopilot</h2>
-    <p class="hint">The autopilot reads these rules before every run. Global rules apply to all accounts; account rules add to them.</p>
-    <select id="brain-scope"><option value="">Global (all accounts)</option></select>
-    <label>Niche (what this account posts about)<textarea id="brain-niche" rows="2"></textarea></label>
-    <label>Hook formats (one per line)<textarea id="brain-hooks" rows="3"></textarea></label>
-    <label>Banned words / topics (one per line)<textarea id="brain-banned" rows="3"></textarea></label>
-    <label>Posting windows (one per line, e.g. 18:00-21:00)<textarea id="brain-windows" rows="2"></textarea></label>
-    <label>Notes<textarea id="brain-notes" rows="2"></textarea></label>
-    <button id="save-brain">Save Brain</button>
-  </section>
-
-  <section>
-    <h2><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>Research — topic queue</h2>
-    <form id="add-topic">
-      <input id="topic-title" placeholder="Topic idea" required>
-      <input id="topic-summary" placeholder="Short summary (optional)">
-      <button type="submit">Add topic</button>
-    </form>
-    <form id="add-feed">
-      <input id="feed-name" placeholder="Feed name" required>
-      <input id="feed-url" placeholder="RSS / Atom feed URL you follow" required>
-      <button type="submit">Add feed</button>
-    </form>
-    <ul id="feeds"></ul>
-    <ul id="topics"></ul>
-  </section>
-
-  <section>
-    <h2><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Content pipeline</h2>
-    <p class="hint">Idea, draft, QC, scheduled, posted. The manager QC check uses your Brain rules and blocks scheduling when it fails, unless you override.</p>
-    <input id="content-title" placeholder="Title / idea">
-    <textarea id="content-text" rows="3" placeholder="Draft text (first line is the hook)"></textarea>
-    <div id="content-accounts" class="checklist"></div>
-    <button id="add-content">Add to pipeline</button>
-    <ul id="content"></ul>
-  </section>
-
-  <section>
-    <h2><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Scheduling queue</h2>
-    <ul id="queue"></ul>
-  </section>
-
-  <section>
-    <h2><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analytics (your real numbers)</h2>
-    <p id="analytics-summary" class="hint">No analytics logged yet.</p>
-    <div class="row">
-      <input type="number" id="an-post" placeholder="Post #">
-      <input type="number" id="an-views" placeholder="Views">
-      <input type="number" id="an-likes" placeholder="Likes">
-      <input type="number" id="an-comments" placeholder="Comments">
-      <button id="add-analytics" class="small">Log numbers</button>
+  <section class="card" data-card="compose">
+    <div class="card-head">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+      <div class="card-titles"><h2>Compose</h2><p class="summary" id="sum-compose">Write a post, send it now</p></div>
+      <button type="button" class="toggle" aria-expanded="false">Open</button>
     </div>
-    <textarea id="an-csv" rows="3" placeholder="CSV import: post_id,account_id,views,likes,comments,recorded_at"></textarea>
-    <button id="import-analytics" class="small">Import CSV</button>
-    <ul id="analytics"></ul>
+    <div class="card-body" hidden>
+      <textarea id="post-text" rows="4" placeholder="Write your post…"></textarea>
+      <div class="row"><input type="file" id="post-media"></div>
+      <div id="post-accounts" class="checklist"></div>
+      <button id="send-post">Post now</button>
+      <p class="hint">Posts go out one account at a time, slowly, like a person. Never all at once.</p>
+      <p class="hint">To schedule, use the Content pipeline: idea, draft, QC check, then schedule.</p>
+    </div>
   </section>
 
-  <section>
-    <h2>Notifications &amp; comments</h2>
-    <button id="collect-now">Collect now</button>
-    <ul id="notifications"></ul>
+  <section class="card" data-card="autopilot">
+    <div class="card-head">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>
+      <div class="card-titles"><h2>Autopilot</h2><p class="summary" id="sum-autopilot">Loading…</p></div>
+      <button type="button" class="toggle" aria-expanded="false">Edit</button>
+    </div>
+    <div class="card-body" hidden>
+      <p class="hint">When ON, due pipeline items that passed QC are posted automatically, slowly, inside your Brain posting windows. When OFF (default), nothing posts by itself - draft and QC only.</p>
+      <div class="row"><button id="autopilot-toggle">Autopilot: OFF</button></div>
+      <div class="row">
+        <label>Min gap per account (minutes)<input type="number" id="set-gap" min="0"></label>
+        <label>Max posts per day per account<input type="number" id="set-maxday" min="0"></label>
+        <button id="save-settings" class="small">Save pacing</button>
+      </div>
+    </div>
   </section>
 
-  <section>
-    <h2>Sent posts</h2>
-    <ul id="posts"></ul>
+  <section class="card" data-card="brain">
+    <div class="card-head">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a4 4 0 0 1 4 4c2 0 3 1.5 3 3.5 0 1-.4 1.9-1 2.5.6.6 1 1.5 1 2.5 0 2-1 3.5-3 3.5a4 4 0 0 1-4 2z"/><path d="M12 3a4 4 0 0 0-4 4c-2 0-3 1.5-3 3.5 0 1 .4 1.9 1 2.5-.6.6-1 1.5-1 2.5 0 2 1 3.5 3 3.5a4 4 0 0 0 4 2z"/></svg>
+      <div class="card-titles"><h2>Brain</h2><p class="summary" id="sum-brain">Rules for the autopilot</p></div>
+      <button type="button" class="toggle" aria-expanded="false">Edit</button>
+    </div>
+    <div class="card-body" hidden>
+      <p class="hint">The autopilot reads these rules before every run. Global rules apply to all accounts; account rules add to them.</p>
+      <select id="brain-scope"><option value="">Global (all accounts)</option></select>
+      <label>Niche (what this account posts about)<textarea id="brain-niche" rows="2"></textarea></label>
+      <label>Hook formats (one per line)<textarea id="brain-hooks" rows="3"></textarea></label>
+      <label>Banned words / topics (one per line)<textarea id="brain-banned" rows="3"></textarea></label>
+      <label>Posting windows (one per line, e.g. 18:00-21:00)<textarea id="brain-windows" rows="2"></textarea></label>
+      <label>Notes<textarea id="brain-notes" rows="2"></textarea></label>
+      <button id="save-brain">Save Brain</button>
+    </div>
   </section>
 
-  <section>
-    <h2>Activity log</h2>
-    <ul id="activity"></ul>
+  <section class="card" data-card="research">
+    <div class="card-head">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <div class="card-titles"><h2>Research</h2><p class="summary" id="sum-research">Topic queue</p></div>
+      <button type="button" class="toggle" aria-expanded="false">Open</button>
+    </div>
+    <div class="card-body" hidden>
+      <form id="add-topic">
+        <input id="topic-title" placeholder="Topic idea" required>
+        <input id="topic-summary" placeholder="Short summary (optional)">
+        <button type="submit">Add topic</button>
+      </form>
+      <form id="add-feed">
+        <input id="feed-name" placeholder="Feed name" required>
+        <input id="feed-url" placeholder="RSS / Atom feed URL you follow" required>
+        <button type="submit">Add feed</button>
+      </form>
+      <ul id="feeds"></ul>
+      <ul id="topics"></ul>
+    </div>
+  </section>
+
+  <section class="card" data-card="pipeline">
+    <div class="card-head">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+      <div class="card-titles"><h2>Content pipeline</h2><p class="summary" id="sum-pipeline">Idea to posted, with QC</p></div>
+      <button type="button" class="toggle" aria-expanded="false">Open</button>
+    </div>
+    <div class="card-body" hidden>
+      <p class="hint">Idea, draft, QC, scheduled, posted. The manager QC check uses your Brain rules and blocks scheduling when it fails, unless you override.</p>
+      <input id="content-title" placeholder="Title / idea">
+      <textarea id="content-text" rows="3" placeholder="Draft text (first line is the hook)"></textarea>
+      <div id="content-accounts" class="checklist"></div>
+      <button id="add-content">Add to pipeline</button>
+      <ul id="content"></ul>
+    </div>
+  </section>
+
+  <section class="card" data-card="queue">
+    <div class="card-head">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      <div class="card-titles"><h2>Scheduling queue</h2><p class="summary" id="sum-queue">Nothing scheduled</p></div>
+      <button type="button" class="toggle" aria-expanded="false">Open</button>
+    </div>
+    <div class="card-body" hidden>
+      <ul id="queue"></ul>
+    </div>
+  </section>
+
+  <section class="card" data-card="analytics">
+    <div class="card-head">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+      <div class="card-titles"><h2>Analytics</h2><p class="summary" id="sum-analytics">Your real numbers</p></div>
+      <button type="button" class="toggle" aria-expanded="false">Open</button>
+    </div>
+    <div class="card-body" hidden>
+      <p id="analytics-summary" class="hint">No analytics logged yet.</p>
+      <div class="row">
+        <input type="number" id="an-post" placeholder="Post #">
+        <input type="number" id="an-views" placeholder="Views">
+        <input type="number" id="an-likes" placeholder="Likes">
+        <input type="number" id="an-comments" placeholder="Comments">
+        <button id="add-analytics" class="small">Log numbers</button>
+      </div>
+      <textarea id="an-csv" rows="3" placeholder="CSV import: post_id,account_id,views,likes,comments,recorded_at"></textarea>
+      <button id="import-analytics" class="small">Import CSV</button>
+      <ul id="analytics"></ul>
+    </div>
+  </section>
+
+  <section class="card" data-card="notifications">
+    <div class="card-head">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>
+      <div class="card-titles"><h2>Notifications</h2><p class="summary" id="sum-notifications">Comments and alerts</p></div>
+      <button type="button" class="toggle" aria-expanded="false">Open</button>
+    </div>
+    <div class="card-body" hidden>
+      <button id="collect-now">Collect now</button>
+      <ul id="notifications"></ul>
+    </div>
+  </section>
+
+  <section class="card" data-card="posts">
+    <div class="card-head">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>
+      <div class="card-titles"><h2>Sent posts</h2><p class="summary" id="sum-posts">Nothing sent yet</p></div>
+      <button type="button" class="toggle" aria-expanded="false">Open</button>
+    </div>
+    <div class="card-body" hidden>
+      <ul id="posts"></ul>
+    </div>
+  </section>
+
+  <section class="card" data-card="activity">
+    <div class="card-head">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg>
+      <div class="card-titles"><h2>Activity log</h2><p class="summary" id="sum-activity">Latest events</p></div>
+      <button type="button" class="toggle" aria-expanded="false">Open</button>
+    </div>
+    <div class="card-body" hidden>
+      <ul id="activity"></ul>
+    </div>
   </section>
 </main>
 
+<footer>SocialOrbit — open source (MIT). Your accounts, your PC, no API keys.</footer>
 <script src="/app.js"></script>
 </body>
 </html>

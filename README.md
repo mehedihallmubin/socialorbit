@@ -14,6 +14,12 @@ analytics) - but it is **OFF by default**. Nothing posts by itself
 until you switch Autopilot ON in the dashboard, and even then only
 QC-passed items, slowly, inside your posting windows.
 
+The dashboard is one clean page of small option cards - each card
+shows a one-line summary, and its edit form opens only when you
+click **Open/Edit**. Pick a premium theme in the header: Dark,
+Light, Midnight Gold, Royal Purple or Emerald Noir (remembered
+on your PC).
+
 ## What it does
 
 - **Accounts** - add any social site (name + address). Open it, log in
