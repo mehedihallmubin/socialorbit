@@ -12,6 +12,7 @@ Build: build.bat  (on Windows, makes dist\\SocialOrbit.exe)
 import argparse
 import os
 import sys
+import threading
 import webbrowser
 
 from orbit.db import DB
@@ -47,18 +48,35 @@ def main():
     print("SocialOrbit - data folder: %s" % folder)
     print("Open the dashboard at http://127.0.0.1:%d" % args.port)
     print("Press Ctrl+C to stop. Keep the PC on - sleep mode stops it.")
-    if not args.no_browser:
-        webbrowser.open("http://127.0.0.1:%d" % args.port)
 
     dashboard = Dashboard(db, worker, folder, port=args.port)
+    # Start the server first, then open the browser - the old order
+    # opened the browser before the server was listening, so the
+    # first load could fail with "connection refused".
+    server_thread = threading.Thread(
+        target=dashboard.serve_forever, daemon=True, name="socialorbit-server"
+    )
+    server_thread.start()
     try:
-        dashboard.serve_forever()
+        server_thread.join(timeout=2.0)
+        if not server_thread.is_alive():
+            print("Could not start the dashboard server.")
+            print("Is port %d already in use by another program?" % args.port)
+            worker.stop()
+            return 1
+        if not args.no_browser:
+            webbrowser.open("http://127.0.0.1:%d" % args.port)
+        # Join in short steps: a plain join() with no timeout cannot
+        # be interrupted by Ctrl+C (the process would die on SIGINT
+        # instead of shutting down cleanly).
+        while server_thread.is_alive():
+            server_thread.join(timeout=0.5)
     except KeyboardInterrupt:
         pass
     finally:
         worker.stop()
         print("\nSocialOrbit stopped.")
-        return 0
+    return 0
 
 
 if __name__ == "__main__":

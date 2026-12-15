@@ -29,18 +29,17 @@ def click_like_human(page, target, timeout=15000):
     target is a CSS selector string or a Playwright Locator.
     """
     if isinstance(target, str):
-        page.hover(target, timeout=timeout)
-        pause(0.3, 0.9)
-        page.click(target, timeout=timeout)
-    else:
-        target.hover(timeout=timeout)
-        pause(0.3, 0.9)
-        target.click(timeout=timeout)
+        target = page.locator(target)
+    target.hover(timeout=timeout)
+    pause(0.3, 0.9)
+    target.click(timeout=timeout)
     pause(0.8, 2.0)
 
 
 def wait_for_any(page, selectors, timeout=20000):
     """Return the first selector that appears, or None."""
+    if not selectors:
+        return None
     for selector in selectors:
         try:
             page.wait_for_selector(selector, timeout=timeout // len(selectors))

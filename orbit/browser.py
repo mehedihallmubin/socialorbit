@@ -72,7 +72,6 @@ class OrbitBrowser:
     # -- account actions ----------------------------------------------
     def open_account(self, account):
         """Open an account's site so the user can log in or look around."""
-        self.start()
         self.page.goto(account["url"], wait_until="domcontentloaded")
         human.pause(1.5, 3.0)
         return self.page.url
@@ -85,7 +84,6 @@ class OrbitBrowser:
         rather than depending on one fragile selector.
         """
         try:
-            self.start()
             page = self.page
             page.goto(notifications_url(account["url"]),
                       wait_until="domcontentloaded")
@@ -121,7 +119,6 @@ class OrbitBrowser:
         clicks the Post/Share button.
         """
         try:
-            self.start()
             page = self.page
             site = match_site(account["url"])
             composer_selectors = (site["composer"] if site else []) + GENERIC_COMPOSER
@@ -157,7 +154,6 @@ class OrbitBrowser:
     def reply(self, account, notification_url, text):
         """Open a notification link and reply in its comment box."""
         try:
-            self.start()
             page = self.page
             target = notification_url or account["url"]
             page.goto(target, wait_until="domcontentloaded")

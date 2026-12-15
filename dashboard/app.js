@@ -18,12 +18,32 @@ function esc(text) {
   return div.innerHTML;
 }
 
+/* Fill a <ul>: empty message when there are no items, otherwise one
+   <li> per item built by buildItem. Returns false when empty. */
+function renderList(list, items, emptyText, buildItem) {
+  list.innerHTML = "";
+  if (!items.length) {
+    list.innerHTML = "<li class=\"empty\">" + emptyText + "</li>";
+    return false;
+  }
+  items.forEach((item) => list.appendChild(buildItem(item)));
+  return true;
+}
+
 async function refreshStatus() {
   try {
     const s = await api("/api/status");
+    if (!s.accounts) {
+      $("status").textContent =
+        "No accounts yet — add your first account below to get started.";
+      return;
+    }
     $("status").textContent =
-      s.accounts + " accounts (" + s.enabled + " on) - " +
-      s.queued_posts + " posts waiting - " + s.unseen + " unseen items";
+      s.accounts + " account" + (s.accounts === 1 ? "" : "s") + " · " +
+      s.enabled + " on · " +
+      s.queued_posts + " post" + (s.queued_posts === 1 ? "" : "s") + " waiting · " +
+      s.unseen + " unseen · autopilot " + (s.autopilot ? "ON" : "OFF") +
+      " · " + s.scheduled_items + " scheduled";
   } catch (e) {
     $("status").textContent = "Could not reach the app.";
   }
@@ -31,10 +51,16 @@ async function refreshStatus() {
 
 async function refreshAccounts() {
   const accounts = await api("/api/accounts");
+  accountCache = accounts;
   const list = $("accounts");
   list.innerHTML = "";
   const picks = $("post-accounts");
   picks.innerHTML = "";
+  if (!accounts.length) {
+    list.innerHTML = "<li class=\"empty\">No accounts yet. Add a site above, " +
+      "then click Open and log in once.</li>";
+    return;
+  }
   accounts.forEach((a) => {
     const li = document.createElement("li");
     li.innerHTML =
@@ -75,12 +101,8 @@ async function refreshAccounts() {
 async function refreshNotifications() {
   const items = await api("/api/notifications");
   const list = $("notifications");
-  list.innerHTML = "";
-  if (!items.length) {
-    list.innerHTML = "<li>No notifications collected yet. Click “Collect now”.</li>";
-    return;
-  }
-  items.slice(0, 50).forEach((n) => {
+  const shown = renderList(list, items.slice(0, 50),
+    "No notifications yet — click “Collect now” to check your accounts.", (n) => {
     const li = document.createElement("li");
     li.style.display = "block";
     li.innerHTML =
@@ -90,8 +112,9 @@ async function refreshNotifications() {
       "<button class='small' data-seen='" + n.id + "'>Mark seen</button></div>" +
       "<div class='reply-box'><input placeholder='Reply…' data-reply-input='" + n.id + "'>" +
       "<button class='small' data-reply='" + n.id + "'>Reply</button></div>";
-    list.appendChild(li);
+    return li;
   });
+  if (!shown) return;
   list.querySelectorAll("[data-seen]").forEach((b) =>
     b.addEventListener("click", async () => {
       await api("/api/notifications/" + b.dataset.seen + "/seen", "POST");
@@ -116,13 +139,7 @@ async function refreshNotifications() {
 
 async function refreshPosts() {
   const posts = await api("/api/posts");
-  const list = $("posts");
-  list.innerHTML = "";
-  if (!posts.length) {
-    list.innerHTML = "<li>No posts yet.</li>";
-    return;
-  }
-  posts.slice(0, 30).forEach((p) => {
+  renderList($("posts"), posts.slice(0, 30), "No posts yet. Write a post above and pick an account to send it.", (p) => {
     const li = document.createElement("li");
     li.style.display = "block";
     li.innerHTML =
@@ -131,29 +148,41 @@ async function refreshPosts() {
       "<span class='tag'>" + esc(p.created_at) + "</span>" +
       (p.error ? " <span class='tag'>" + esc(p.error) + "</span>" : "") +
       "</div>";
-    list.appendChild(li);
+    return li;
   });
 }
 
 async function refreshActivity() {
   const items = await api("/api/activity");
-  const list = $("activity");
-  list.innerHTML = "";
-  items.slice(0, 50).forEach((a) => {
+  renderList($("activity"), items.slice(0, 50), "No activity yet. Your posts, collections and replies will show up here.", (a) => {
     const li = document.createElement("li");
     li.style.display = "block";
     li.innerHTML = "<div>" + esc(a.message) + "</div>" +
       "<div><span class='tag'>" + esc(a.created_at) + "</span></div>";
-    list.appendChild(li);
+    return li;
   });
 }
 
 async function refreshAll() {
-  await refreshStatus();
-  await refreshAccounts();
-  await refreshNotifications();
-  await refreshPosts();
-  await refreshActivity();
+  // The sections are independent - load them at the same time.
+  // One section failing must not reject the whole refresh: the
+  // others already ran, and the next refresh retries.
+  try {
+    await Promise.all([
+      refreshStatus(),
+      refreshAccounts(),
+      refreshNotifications(),
+      refreshPosts(),
+      refreshActivity(),
+      refreshSettings(),
+      refreshBrain(),
+      refreshTopics(),
+      refreshContent(),
+      refreshAnalytics(),
+    ]);
+  } catch (e) {
+    // A section already showed its own error state; keep going.
+  }
 }
 
 $("add-account").addEventListener("submit", async (e) => {
@@ -207,3 +236,282 @@ $("collect-now").addEventListener("click", async () => {
 
 refreshAll();
 setInterval(refreshAll, 60000);
+
+/* ---- v2 autopilot dashboard ---- */
+let brainData = { global: {}, accounts: {} };
+let accountCache = [];
+
+async function refreshSettings() {
+  const s = await api("/api/settings");
+  const on = s.autopilot_enabled === "1";
+  const btn = $("autopilot-toggle");
+  btn.textContent = "Autopilot: " + (on ? "ON" : "OFF");
+  btn.className = on ? "" : "danger";
+  $("set-gap").value = s.min_gap_minutes;
+  $("set-maxday").value = s.max_per_day_per_account;
+}
+
+async function refreshBrain() {
+  brainData = await api("/api/brain");
+  const scope = $("brain-scope");
+  const current = scope.value;
+  scope.innerHTML = "<option value=''>Global (all accounts)</option>";
+  accountCache.forEach((a) => {
+    const opt = document.createElement("option");
+    opt.value = a.id;
+    opt.textContent = a.name;
+    scope.appendChild(opt);
+  });
+  scope.value = current;
+  fillBrain();
+}
+
+function fillBrain() {
+  const scope = $("brain-scope").value;
+  const brain = scope ? (brainData.accounts[scope] || {}) : brainData.global;
+  ["niche", "hooks", "banned", "windows", "notes"].forEach((f) => {
+    $("brain-" + f).value = brain[f] || "";
+  });
+}
+
+async function refreshTopics() {
+  const feeds = await api("/api/feeds");
+  renderList($("feeds"), feeds,
+    "No feeds yet. Add an RSS feed you follow, then fetch topics from it.",
+    (f) => {
+      const li = document.createElement("li");
+      li.innerHTML = "<span>" + esc(f.name) + " <span class='tag'>" +
+        esc(f.url) + "</span></span><span>" +
+        "<button class='small' data-fetch='" + f.id + "'>Fetch topics</button>" +
+        "<button class='small' data-feed-del='" + f.id + "'>Delete</button></span>";
+      return li;
+    });
+  $("feeds").querySelectorAll("[data-fetch]").forEach((b) =>
+    b.addEventListener("click", async () => {
+      const r = await api("/api/feeds/" + b.dataset.fetch + "/fetch", "POST");
+      alert(r.added + " new topic(s) added.");
+      refreshAll();
+    }));
+  $("feeds").querySelectorAll("[data-feed-del]").forEach((b) =>
+    b.addEventListener("click", async () => {
+      await api("/api/feeds/" + b.dataset.feedDel + "/delete", "POST");
+      refreshAll();
+    }));
+  const topics = await api("/api/topics");
+  renderList($("topics"), topics.slice(0, 50),
+    "No topics yet. Add one above or fetch from a feed.", (t) => {
+      const li = document.createElement("li");
+      li.style.display = "block";
+      li.innerHTML = "<div>" + esc(t.title) + "</div><div>" +
+        "<span class='tag'>score " + t.score + "</span> " +
+        "<span class='tag'>" + esc(t.state) + "</span> " +
+        "<span class='tag'>" + esc(t.source) + "</span> " +
+        (t.url ? "<a href='" + esc(t.url) + "' target='_blank'>Open</a> " : "") +
+        "<button class='small' data-t-content='" + t.id + "'>Make content</button>" +
+        "<button class='small' data-t-reject='" + t.id + "'>Reject</button></div>";
+      return li;
+    });
+  $("topics").querySelectorAll("[data-t-content]").forEach((b) =>
+    b.addEventListener("click", async () => {
+      await api("/api/topics/" + b.dataset.tContent + "/to-content", "POST");
+      refreshAll();
+    }));
+  $("topics").querySelectorAll("[data-t-reject]").forEach((b) =>
+    b.addEventListener("click", async () => {
+      await api("/api/topics/" + b.dataset.tReject + "/reject", "POST");
+      refreshAll();
+    }));
+}
+
+function accountChecks(containerId) {
+  const box = $(containerId);
+  box.innerHTML = "";
+  accountCache.forEach((a) => {
+    const label = document.createElement("label");
+    label.innerHTML = "<input type='checkbox' value='" + a.id + "'" +
+      (a.enabled ? " checked" : "") + "> " + esc(a.name);
+    box.appendChild(label);
+  });
+}
+
+async function refreshContent() {
+  accountChecks("content-accounts");
+  const items = await api("/api/content");
+  renderList($("content"), items.slice(0, 50),
+    "Pipeline is empty. Add an idea above, or make content from a topic.",
+    (it) => {
+      const li = document.createElement("li");
+      li.style.display = "block";
+      const qc = it.qc
+        ? "<div class='qc'>" + it.qc.map((c) =>
+            "<div>" + (c.ok ? "PASS" : "FAIL") + " — " + esc(c.check) +
+            " <span class='tag'>" + esc(c.detail) + "</span></div>").join("") +
+          "</div>"
+        : "";
+      li.innerHTML =
+        "<div><strong>" + esc(it.title || "(no title)") + "</strong> " +
+        "<span class='tag'>" + esc(it.stage) + "</span>" +
+        (it.scheduled_at ? " <span class='tag'>" + esc(it.scheduled_at) + "</span>" : "") +
+        (it.qc_override ? " <span class='tag'>QC overridden</span>" : "") +
+        "</div>" +
+        "<textarea rows='3' data-text='" + it.id + "'>" + esc(it.text) + "</textarea>" +
+        qc +
+        "<div class='row'><input type='datetime-local' data-when='" + it.id + "'>" +
+        "<label><input type='checkbox' data-override='" + it.id + "'> Override QC</label></div>" +
+        "<div>" +
+        "<button class='small' data-save='" + it.id + "'>Save draft</button>" +
+        "<button class='small' data-qc='" + it.id + "'>Run QC</button>" +
+        "<button class='small' data-schedule='" + it.id + "'>Schedule</button>" +
+        "<button class='small' data-reject-item='" + it.id + "'>Reject</button>" +
+        "</div>";
+      return li;
+    });
+  const box = $("content");
+  box.querySelectorAll("[data-save]").forEach((b) =>
+    b.addEventListener("click", async () => {
+      const id = b.dataset.save;
+      const checked = Array.from(
+        document.querySelectorAll("#content-accounts input:checked")
+      ).map((c) => parseInt(c.value, 10));
+      await api("/api/content/" + id + "/update", "POST", {
+        text: box.querySelector("[data-text='" + id + "']").value,
+        account_ids: checked,
+      });
+      await api("/api/content/" + id + "/stage", "POST", { stage: "draft" });
+      refreshAll();
+    }));
+  box.querySelectorAll("[data-qc]").forEach((b) =>
+    b.addEventListener("click", async () => {
+      const r = await api("/api/content/" + b.dataset.qc + "/qc", "POST", {});
+      alert(r.passed ? "QC passed." : "QC failed - see the checks.");
+      refreshAll();
+    }));
+  box.querySelectorAll("[data-schedule]").forEach((b) =>
+    b.addEventListener("click", async () => {
+      const id = b.dataset.schedule;
+      const when = box.querySelector("[data-when='" + id + "']").value;
+      if (!when) { alert("Pick a date and time first."); return; }
+      try {
+        await api("/api/content/" + id + "/schedule", "POST", {
+          scheduled_at: when.replace("T", " "),
+          override: box.querySelector("[data-override='" + id + "']").checked,
+        });
+        alert("Scheduled. It posts only while Autopilot is ON.");
+      } catch (e) {
+        alert(e.message);
+      }
+      refreshAll();
+    }));
+  box.querySelectorAll("[data-reject-item]").forEach((b) =>
+    b.addEventListener("click", async () => {
+      await api("/api/content/" + b.dataset.rejectItem + "/delete", "POST");
+      refreshAll();
+    }));
+  const queue = await api("/api/queue");
+  renderList($("queue"), queue,
+    "Nothing scheduled. Schedule a QC-passed item from the pipeline.",
+    (it) => {
+      const li = document.createElement("li");
+      li.innerHTML = "<span>" + esc(it.title || it.text.slice(0, 60)) +
+        "</span><span class='tag'>" + esc(it.scheduled_at) + "</span>";
+      return li;
+    });
+}
+
+async function refreshAnalytics() {
+  const data = await api("/api/analytics");
+  const s = data.summary;
+  $("analytics-summary").textContent = s.entries
+    ? "Last 7 days: " + s.views_7d + " views, " + s.likes_7d + " likes, " +
+      s.comments_7d + " comments (" + s.entries + " entries)." +
+      (s.best_block
+        ? " Best posting block: " + s.best_block.start_hour + ":00-" +
+          s.best_block.end_hour + ":00 (avg " + s.best_block.avg_views +
+          " views, " + s.best_block.samples + " samples)."
+        : " Log views against posted items to learn your best posting block.")
+    : "No analytics logged yet. Log real view counts after posting - " +
+      "nothing here is estimated or invented.";
+  renderList($("analytics"), data.rows.slice(0, 20),
+    "No entries yet.", (r) => {
+      const li = document.createElement("li");
+      li.innerHTML = "<span>Post #" + (r.post_id || "-") + " — " + r.views +
+        " views, " + r.likes + " likes, " + r.comments + " comments</span>" +
+        "<span class='tag'>" + esc(r.recorded_at) + "</span>";
+      return li;
+    });
+}
+
+$("autopilot-toggle").addEventListener("click", async () => {
+  const s = await api("/api/settings");
+  const on = s.autopilot_enabled === "1";
+  if (!on && !confirm("Turn autopilot ON? Due QC-passed items will post " +
+      "by themselves, slowly, inside your posting windows.")) return;
+  await api("/api/settings", "POST", { autopilot_enabled: on ? 0 : 1 });
+  refreshAll();
+});
+$("save-settings").addEventListener("click", async () => {
+  await api("/api/settings", "POST", {
+    min_gap_minutes: parseInt($("set-gap").value, 10) || 0,
+    max_per_day_per_account: parseInt($("set-maxday").value, 10) || 0,
+  });
+  alert("Pacing saved.");
+});
+$("brain-scope").addEventListener("change", fillBrain);
+$("save-brain").addEventListener("click", async () => {
+  const scope = $("brain-scope").value;
+  const body = { account_id: scope ? parseInt(scope, 10) : null };
+  ["niche", "hooks", "banned", "windows", "notes"].forEach((f) => {
+    body[f] = $("brain-" + f).value;
+  });
+  await api("/api/brain", "POST", body);
+  alert("Brain saved.");
+  refreshAll();
+});
+$("add-topic").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  await api("/api/topics", "POST", {
+    title: $("topic-title").value.trim(),
+    summary: $("topic-summary").value.trim(),
+  });
+  $("topic-title").value = "";
+  $("topic-summary").value = "";
+  refreshAll();
+});
+$("add-feed").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  await api("/api/feeds", "POST", {
+    name: $("feed-name").value.trim(),
+    url: $("feed-url").value.trim(),
+  });
+  $("feed-name").value = "";
+  $("feed-url").value = "";
+  refreshAll();
+});
+$("add-content").addEventListener("click", async () => {
+  const checked = Array.from(
+    document.querySelectorAll("#content-accounts input:checked")
+  ).map((c) => parseInt(c.value, 10));
+  await api("/api/content", "POST", {
+    title: $("content-title").value.trim(),
+    text: $("content-text").value.trim(),
+    account_ids: checked,
+  });
+  $("content-title").value = "";
+  $("content-text").value = "";
+  refreshAll();
+});
+$("add-analytics").addEventListener("click", async () => {
+  await api("/api/analytics", "POST", {
+    post_id: parseInt($("an-post").value, 10) || null,
+    views: parseInt($("an-views").value, 10) || 0,
+    likes: parseInt($("an-likes").value, 10) || 0,
+    comments: parseInt($("an-comments").value, 10) || 0,
+  });
+  refreshAll();
+});
+$("import-analytics").addEventListener("click", async () => {
+  const r = await api("/api/analytics/import", "POST",
+    { csv: $("an-csv").value });
+  alert(r.added + " added, " + r.skipped + " skipped.");
+  refreshAll();
+});

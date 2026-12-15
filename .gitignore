@@ -1,0 +1,32 @@
+# Secrets and credentials - never commit
+.env
+.env.*
+*.pem
+*.key
+credentials*
+*secret*
+
+# Local data: database, browser profile/sessions, media, brain mirror
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+.socialorbit/
+SocialOrbit/
+profile/
+sessions/
+media/
+brain.md
+
+# Python / build output
+__pycache__/
+*.pyc
+dist/
+build/
+*.spec
+.venv/
+venv/
+
+# OS noise
+.DS_Store
+Thumbs.db

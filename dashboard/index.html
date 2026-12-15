@@ -32,12 +32,80 @@
     </div>
     <div id="post-accounts" class="checklist"></div>
     <button id="send-post">Post now</button>
-    <div class="row">
-      <input type="datetime-local" id="post-time" disabled>
-      <button id="schedule-post" disabled>Schedule — Coming soon</button>
-    </div>
     <p class="hint">Posts go out one account at a time, slowly, like a person. Never all at once.</p>
-    <p class="hint">Scheduling is coming soon. Later, the files for scheduled posts will live in Google Drive and the agent will fetch them from there.</p>
+    <p class="hint">To schedule, use the Content pipeline below: idea, draft, QC check, then schedule.</p>
+  </section>
+
+
+  <section>
+    <h2><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>Autopilot</h2>
+    <p class="hint">When ON, due pipeline items that passed QC are posted automatically, slowly, inside your Brain posting windows. When OFF (default), nothing posts by itself - draft and QC only.</p>
+    <div class="row">
+      <button id="autopilot-toggle">Autopilot: OFF</button>
+    </div>
+    <div class="row">
+      <label>Min gap per account (minutes)<input type="number" id="set-gap" min="0"></label>
+      <label>Max posts per day per account<input type="number" id="set-maxday" min="0"></label>
+      <button id="save-settings" class="small">Save pacing</button>
+    </div>
+  </section>
+
+  <section>
+    <h2><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a4 4 0 0 1 4 4c2 0 3 1.5 3 3.5 0 1-.4 1.9-1 2.5.6.6 1 1.5 1 2.5 0 2-1 3.5-3 3.5a4 4 0 0 1-4 2z"/><path d="M12 3a4 4 0 0 0-4 4c-2 0-3 1.5-3 3.5 0 1 .4 1.9 1 2.5-.6.6-1 1.5-1 2.5 0 2 1 3.5 3 3.5a4 4 0 0 0 4 2z"/></svg>Brain — rules for the autopilot</h2>
+    <p class="hint">The autopilot reads these rules before every run. Global rules apply to all accounts; account rules add to them.</p>
+    <select id="brain-scope"><option value="">Global (all accounts)</option></select>
+    <label>Niche (what this account posts about)<textarea id="brain-niche" rows="2"></textarea></label>
+    <label>Hook formats (one per line)<textarea id="brain-hooks" rows="3"></textarea></label>
+    <label>Banned words / topics (one per line)<textarea id="brain-banned" rows="3"></textarea></label>
+    <label>Posting windows (one per line, e.g. 18:00-21:00)<textarea id="brain-windows" rows="2"></textarea></label>
+    <label>Notes<textarea id="brain-notes" rows="2"></textarea></label>
+    <button id="save-brain">Save Brain</button>
+  </section>
+
+  <section>
+    <h2><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>Research — topic queue</h2>
+    <form id="add-topic">
+      <input id="topic-title" placeholder="Topic idea" required>
+      <input id="topic-summary" placeholder="Short summary (optional)">
+      <button type="submit">Add topic</button>
+    </form>
+    <form id="add-feed">
+      <input id="feed-name" placeholder="Feed name" required>
+      <input id="feed-url" placeholder="RSS / Atom feed URL you follow" required>
+      <button type="submit">Add feed</button>
+    </form>
+    <ul id="feeds"></ul>
+    <ul id="topics"></ul>
+  </section>
+
+  <section>
+    <h2><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Content pipeline</h2>
+    <p class="hint">Idea, draft, QC, scheduled, posted. The manager QC check uses your Brain rules and blocks scheduling when it fails, unless you override.</p>
+    <input id="content-title" placeholder="Title / idea">
+    <textarea id="content-text" rows="3" placeholder="Draft text (first line is the hook)"></textarea>
+    <div id="content-accounts" class="checklist"></div>
+    <button id="add-content">Add to pipeline</button>
+    <ul id="content"></ul>
+  </section>
+
+  <section>
+    <h2><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Scheduling queue</h2>
+    <ul id="queue"></ul>
+  </section>
+
+  <section>
+    <h2><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analytics (your real numbers)</h2>
+    <p id="analytics-summary" class="hint">No analytics logged yet.</p>
+    <div class="row">
+      <input type="number" id="an-post" placeholder="Post #">
+      <input type="number" id="an-views" placeholder="Views">
+      <input type="number" id="an-likes" placeholder="Likes">
+      <input type="number" id="an-comments" placeholder="Comments">
+      <button id="add-analytics" class="small">Log numbers</button>
+    </div>
+    <textarea id="an-csv" rows="3" placeholder="CSV import: post_id,account_id,views,likes,comments,recorded_at"></textarea>
+    <button id="import-analytics" class="small">Import CSV</button>
+    <ul id="analytics"></ul>
   </section>
 
   <section>

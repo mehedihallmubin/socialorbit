@@ -8,20 +8,34 @@ posting, collecting notifications and comments, and replying.
 **No APIs. No developer accounts. No passwords stored.** Logins live
 only in the Chromium profile on your own PC.
 
-**Scheduling is "Coming soon".** Version 1 posts now. Scheduling
-will be turned on later - when it is, the files for scheduled posts
-will live in Google Drive and the agent will fetch them from there.
-The Schedule button in the dashboard is visible but disabled until
-then, and the code and database are already ready for it.
+**Version 2 adds an autopilot layer** (research topics, a rules
+"Brain", a content pipeline with a QC gate, scheduling queue and
+analytics) - but it is **OFF by default**. Nothing posts by itself
+until you switch Autopilot ON in the dashboard, and even then only
+QC-passed items, slowly, inside your posting windows.
 
-## What it does (version 1)
+## What it does
 
 - **Accounts** - add any social site (name + address). Open it, log in
   once, the login stays saved. Turn accounts on or off.
 - **Post** - write text, attach one photo or video, pick accounts,
   post now. Posts go out one account at a time, slowly - never all
-  at once. Scheduling is coming soon (the button is there but
-  disabled until then).
+  at once.
+- **Brain** - your rules in one place: niche, hook formats, banned
+  words/topics, posting windows. Global rules plus per-account rules.
+  Mirrored to `brain.md` in the data folder.
+- **Research** - a topic queue. Add topics by hand, or add RSS/Atom
+  feeds you follow and fetch candidates. Topics are scored by
+  recency and fit with your Brain; banned topics score zero.
+- **Content pipeline** - idea, draft, QC, scheduled, posted. The
+  manager QC check runs your Brain rules and blocks scheduling when
+  it fails, unless you explicitly override (overrides are logged).
+- **Scheduling queue** - QC-passed items wait for their time, then
+  post one account at a time with a pacing gap and a daily cap.
+  Only while Autopilot is ON.
+- **Analytics** - log real view/like/comment counts by hand or CSV
+  import. Seven-day summary and best posting block are calculated
+  from your logged numbers only - nothing is estimated or invented.
 - **Notifications & comments** - all enabled accounts are visited and
   new notifications/comments are collected into one feed.
 - **Reply** - reply to a comment from the feed.
@@ -101,8 +115,25 @@ python app.py
 | `orbit/browser.py` | Browser automation (Chromium, human-like actions) |
 | `orbit/human.py` | Slow typing and random pauses |
 | `orbit/sites.py` | Per-site hints (Facebook, Instagram, YouTube, TikTok, X, LinkedIn) + generic fallback |
-| `orbit/worker.py` | Background worker - queue, scheduler (coming soon, off), collector |
+| `orbit/worker.py` | Background worker - queue, autopilot scheduler, collector |
+| `orbit/autopilot.py` | Brain rules, topic scoring, QC gate, pacing, analytics, RSS parsing |
+| `tests/test_autopilot.py` | Tests (`python -m unittest discover tests`) |
 | `orbit/server.py` | Local dashboard server (127.0.0.1 only) |
 | `dashboard/` | Dashboard page (HTML/CSS/JS, no framework) |
 | `requirements.txt` | One dependency: playwright |
 | `build.bat` | Builds `dist\SocialOrbit.exe` on Windows |
+
+## Open source
+
+SocialOrbit is open source under the MIT License (see `LICENSE`).
+Copyright (c) 2026 Al Mubin.
+
+Contributing: issues and pull requests are welcome. Keep it light -
+Python standard library plus Playwright only, no heavy frameworks,
+no fake/demo data, and autopilot safety gates stay default-OFF.
+Run the tests before sending a change:
+`python -m unittest discover tests`.
+
+Please never commit secrets, session files, databases or browser
+profiles - `.gitignore` already covers them. Logins belong only in
+the Chromium profile on your own PC.

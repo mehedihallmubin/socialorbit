@@ -1,3 +1,3 @@
 """SocialOrbit - a light, simple social media manager for one PC."""
 
-__version__ = "1.0.0"
+__version__ = "2.0.0"

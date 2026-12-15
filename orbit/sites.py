@@ -11,6 +11,19 @@ Only edit this file if a site's layout changes and the generic
 approach stops finding its composer or notifications.
 """
 
+# X (twitter.com is the same site, so its entry is copied from this one).
+_X = {
+    "key": "x.com",
+    "name": "X",
+    "home": "https://x.com",
+    "notifications": "https://x.com/notifications",
+    "composer": [
+        "div[aria-label=\"Post text\"]",
+        "div[contenteditable=\"true\"]",
+    ],
+    "post_button": ["Post"],
+}
+
 SITES = [
     {
         "key": "facebook.com",
@@ -50,28 +63,8 @@ SITES = [
         "composer": ["textarea", "div[contenteditable=\"true\"]"],
         "post_button": ["Post"],
     },
-    {
-        "key": "x.com",
-        "name": "X",
-        "home": "https://x.com",
-        "notifications": "https://x.com/notifications",
-        "composer": [
-            "div[aria-label=\"Post text\"]",
-            "div[contenteditable=\"true\"]",
-        ],
-        "post_button": ["Post"],
-    },
-    {
-        "key": "twitter.com",
-        "name": "X",
-        "home": "https://x.com",
-        "notifications": "https://x.com/notifications",
-        "composer": [
-            "div[aria-label=\"Post text\"]",
-            "div[contenteditable=\"true\"]",
-        ],
-        "post_button": ["Post"],
-    },
+    _X,
+    dict(_X, key="twitter.com"),  # twitter.com is the same site as x.com
     {
         "key": "linkedin.com",
         "name": "LinkedIn",
