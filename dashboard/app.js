@@ -246,6 +246,7 @@ async function refreshAll() {
   } catch (e) {
     // A section already showed its own error state; keep going.
   }
+  renderV5().catch(() => {});
 }
 
 $("add-account").addEventListener("submit", async (e) => {
@@ -253,7 +254,8 @@ $("add-account").addEventListener("submit", async (e) => {
   const name = $("acc-name").value.trim();
   const url = $("acc-url").value.trim();
   if (!name || !url) return;
-  await api("/api/accounts", "POST", { name, url });
+  await api("/api/accounts", "POST", { name, url, category: $("acc-category").value.trim() });
+  $("acc-category").value = "";
   $("acc-name").value = "";
   $("acc-url").value = "";
   refreshAll();
@@ -596,3 +598,262 @@ $("import-analytics").addEventListener("click", async () => {
   alert(r.added + " added, " + r.skipped + " skipped.");
   refreshAll();
 });
+
+/* ---- v5: sidebar pages, panels, compose extras ---- */
+const PAGE_CARDS = {
+  home: null, dashboard: null,
+  accounts: ["accounts"],
+  content: ["compose", "pipeline", "research"],
+  analytics: ["analytics", "posts", "notifications"],
+  automation: ["autopilot", "brain", "queue", "activity"],
+  settings: [], help: [],
+};
+let currentPage = new URLSearchParams(location.search).get("page") || "home";
+if (!(currentPage in PAGE_CARDS)) currentPage = "home";
+
+function openCard(name) {
+  const card = document.querySelector('[data-card="' + name + '"]');
+  if (!card) return;
+  const body = card.querySelector(".card-body");
+  if (body.hidden) card.querySelector(".toggle").click();
+  card.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+function showPage(page) {
+  currentPage = page;
+  document.querySelectorAll(".nav-item").forEach((b) =>
+    b.classList.toggle("active", b.dataset.page === page));
+  const cards = PAGE_CARDS[page];
+  document.querySelectorAll(".card").forEach((c) => {
+    c.style.display = (!cards || cards.indexOf(c.dataset.card) >= 0) ? "" : "none";
+  });
+  document.querySelectorAll("[data-home-only]").forEach((el) => {
+    el.style.display = (page === "home" || page === "dashboard") ? "" : "none";
+  });
+  document.querySelector(".stats").style.display =
+    (page === "home" || page === "dashboard") ? "" : "none";
+  document.querySelectorAll("[data-panel]").forEach((el) => {
+    el.hidden = el.dataset.panel !== page;
+  });
+  document.querySelector(".content").scrollTop = 0;
+}
+document.querySelectorAll(".nav-item").forEach((b) =>
+  b.addEventListener("click", () => showPage(b.dataset.page)));
+document.querySelectorAll("[data-goto]").forEach((b) =>
+  b.addEventListener("click", () => {
+    showPage(b.dataset.goto);
+    if (b.dataset.openCard) setTimeout(() => openCard(b.dataset.openCard), 60);
+  }));
+$("bell-btn").addEventListener("click", () => { showPage("analytics"); openCard("notifications"); });
+$("profile-btn").addEventListener("click", () => showPage("settings"));
+$("create-first-post").addEventListener("click", () => { showPage("content"); openCard("compose"); });
+
+const PLATFORMS = [
+  ["Facebook", "https://www.facebook.com"], ["Instagram", "https://www.instagram.com"],
+  ["X / Twitter", "https://x.com"], ["LinkedIn", "https://www.linkedin.com"],
+  ["YouTube", "https://www.youtube.com"], ["TikTok", "https://www.tiktok.com"],
+  ["Reddit", "https://www.reddit.com"], ["Pinterest", "https://www.pinterest.com"],
+  ["Threads", "https://www.threads.net"], ["Custom site", "https://"],
+];
+PLATFORMS.forEach(([name, url]) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "platform-btn"; b.textContent = "+ " + name;
+  b.addEventListener("click", () => {
+    openCard("accounts");
+    $("acc-name").value = name === "Custom site" ? "" : name;
+    $("acc-url").value = url;
+    $("acc-name").focus();
+  });
+  $("platform-row").appendChild(b);
+});
+
+/* Compose extras: toolbar, char count, hashtags, preview, drag-drop */
+function brainWords() {
+  const g = brainData.global || {};
+  const tags = [];
+  (g.niche || "").split(/[\s,]+/).forEach((w) => {
+    w = w.replace(/[^A-Za-z0-9]/g, "");
+    if (w.length > 3) tags.push("#" + w);
+  });
+  return [...new Set(tags)].slice(0, 8);
+}
+function hookScore(text) {
+  if (!text.trim()) return 0;
+  const first = text.trim().split("\n")[0];
+  let score = 30;
+  if (first.length <= 80) score += 25;
+  if (/[?0-9]/.test(first)) score += 25;
+  const banned = ((brainData.global || {}).banned || "").split("\n")
+    .map((w) => w.trim().toLowerCase()).filter(Boolean);
+  if (banned.some((w) => text.toLowerCase().includes(w))) score -= 40;
+  return Math.max(0, Math.min(100, score));
+}
+function renderCompose() {
+  const text = $("post-text").value;
+  $("char-count").textContent = text.length + " characters";
+  $("char-meter").style.width = Math.min(100, text.length / 2.8) + "%";
+  $("hook-meter").style.width = hookScore(text) + "%";
+  $("post-preview").textContent = text.trim() || "Start writing in Compose to preview your post.";
+  const chips = $("hashtag-chips");
+  chips.innerHTML = "";
+  brainWords().forEach((t) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "hashtag"; b.textContent = t;
+    b.addEventListener("click", () => {
+      $("post-text").value = ($("post-text").value + " " + t).trim();
+      renderCompose();
+    });
+    chips.appendChild(b);
+  });
+}
+$("post-text").addEventListener("input", renderCompose);
+document.querySelectorAll("[data-fmt]").forEach((b) =>
+  b.addEventListener("click", () => {
+    const ta = $("post-text"), f = b.dataset.fmt;
+    const sel = ta.value.slice(ta.selectionStart, ta.selectionEnd) || "text";
+    ta.setRangeText(f + sel + (f.length > 1 ? f : ""), ta.selectionStart, ta.selectionEnd, "end");
+    ta.focus(); renderCompose();
+  }));
+const dz = $("dropzone");
+["dragover", "dragenter"].forEach((e) => dz.addEventListener(e, (ev) => {
+  ev.preventDefault(); dz.classList.add("over");
+}));
+["dragleave", "drop"].forEach((e) => dz.addEventListener(e, (ev) => {
+  ev.preventDefault(); dz.classList.remove("over");
+}));
+dz.addEventListener("drop", (ev) => {
+  const file = ev.dataTransfer.files[0];
+  if (!file) return;
+  const dt = new DataTransfer(); dt.items.add(file);
+  $("post-media").files = dt.files;
+  dz.textContent = "Media ready: " + file.name;
+});
+
+/* Panels fed by the same real API data */
+async function renderV5() {
+  const [status, posts, activity, queue, settings] = await Promise.all([
+    api("/api/status"), api("/api/posts"), api("/api/activity"),
+    api("/api/queue"), api("/api/settings"),
+  ]);
+  $("stat-autopilot").textContent = status.autopilot ? "Active" : "Inactive";
+  $("welcome-sub").textContent = status.accounts
+    ? status.accounts + " account(s) connected · autopilot " +
+      (status.autopilot ? "ON" : "OFF") + " · " + queue.length + " scheduled."
+    : "No accounts yet — add your first account below to get started.";
+  const badge = $("bell-badge");
+  badge.hidden = !status.unseen; badge.textContent = status.unseen;
+  const brainSet = !!((brainData.global || {}).niche || "").trim();
+  $("stat-brain").textContent = brainSet ? "Ready" : "Not set";
+  $("step-1").textContent = status.accounts ? "Done" : "";
+  $("step-2").textContent = brainSet ? "Done" : "";
+  $("step-3").textContent = posts.length ? "Done" : "";
+  renderList($("recent-activity"), activity.slice(0, 6), "No activity yet.", (a) => {
+    const li = document.createElement("li");
+    li.innerHTML = "<div>" + esc(a.message) + "</div><span class='tag'>" + esc(a.created_at) + "</span>";
+    return li;
+  });
+  renderList($("auto-log"), activity.slice(0, 6), "No automated activity yet.", (a) => {
+    const li = document.createElement("li");
+    li.innerHTML = "<div>" + esc(a.message) + "</div><span class='tag'>" + esc(a.created_at) + "</span>";
+    return li;
+  });
+  $("queue-preview-body").innerHTML = queue.length
+    ? queue.slice(0, 3).map((q) =>
+        "<div><strong>" + esc(q.title || q.text.slice(0, 50)) + "</strong> · " +
+        esc(q.scheduled_at) + "</div>").join("")
+    : "Queue is empty. Schedule a QC-passed post and it will preview here.";
+  /* Accounts table */
+  const sent = {};
+  posts.forEach((p) => (p.account_ids || []).forEach((id) => sent[id] = (sent[id] || 0) + 1));
+  const maxSent = Math.max(1, ...Object.values(sent));
+  const q = ($("acc-search").value || "").toLowerCase();
+  const rows = accountCache.filter((a) =>
+    !q || (a.name + " " + a.url + " " + (a.category || "")).toLowerCase().includes(q));
+  $("acc-table-body").innerHTML = rows.length ? rows.map((a) =>
+    "<tr><td><strong>" + esc(a.name) + "</strong><br><span class='tag'>" + esc(a.url) + "</span></td>" +
+    "<td><span class='dot" + (a.enabled ? "" : " off") + "'></span>" + (a.enabled ? "Connected" : "Off") + "</td>" +
+    "<td>—</td><td>" + esc(a.category || "—") + "</td>" +
+    "<td><button class='small' data-t-toggle='" + a.id + "'>" + (a.enabled ? "Turn off" : "Turn on") + "</button></td>" +
+    "<td><button class='small' data-t-open='" + a.id + "'>Open</button>" +
+    "<button class='small' data-t-cat='" + a.id + "'>Category</button>" +
+    "<button class='small danger' data-t-del='" + a.id + "'>Remove</button></td>" +
+    "<td>" + (sent[a.id] || 0) + "<div class='usage'><i style='width:" +
+      Math.round((sent[a.id] || 0) / maxSent * 100) + "%'></i></div></td></tr>").join("")
+    : "<tr><td colspan='7' class='off'>No accounts yet — connect your first account above.</td></tr>";
+  const tb = $("acc-table-body");
+  tb.querySelectorAll("[data-t-toggle]").forEach((b) => b.addEventListener("click", async () => {
+    await api("/api/accounts/" + b.dataset.tToggle + "/toggle", "POST"); refreshAll();
+  }));
+  tb.querySelectorAll("[data-t-open]").forEach((b) => b.addEventListener("click", () =>
+    api("/api/accounts/" + b.dataset.tOpen + "/open", "POST")));
+  tb.querySelectorAll("[data-t-cat]").forEach((b) => b.addEventListener("click", async () => {
+    const cat = prompt("Category for this account:");
+    if (cat === null) return;
+    await api("/api/accounts/" + b.dataset.tCat + "/category", "POST", { category: cat });
+    refreshAll();
+  }));
+  tb.querySelectorAll("[data-t-del]").forEach((b) => b.addEventListener("click", async () => {
+    if (confirm("Delete this account?")) {
+      await api("/api/accounts/" + b.dataset.tDel + "/delete", "POST"); refreshAll();
+    }
+  }));
+  $("acc-health").textContent = accountCache.length
+    ? accountCache.filter((a) => a.enabled).length + " of " + accountCache.length +
+      " accounts on · " + posts.length + " posts recorded"
+    : "No accounts connected yet.";
+  /* Content assist */
+  const g = brainData.global || {};
+  $("assist-niche").textContent = g.niche
+    ? "Brain niche: " + g.niche.split("\n")[0]
+    : "Set your Brain niche to get on-topic suggestions.";
+  const hooks = $("assist-hooks"); hooks.innerHTML = "";
+  (g.hooks || "").split("\n").map((h) => h.trim()).filter(Boolean).slice(0, 6)
+    .forEach((h) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "hashtag"; b.textContent = h;
+      b.addEventListener("click", () => {
+        $("post-text").value = h + "\n" + $("post-text").value;
+        renderCompose(); openCard("compose");
+      });
+      hooks.appendChild(b);
+    });
+  renderCompose();
+  /* Automation */
+  $("autopilot-switch").checked = settings.autopilot_enabled === "1";
+  $("rule-summary").textContent = "Max " + settings.max_per_day_per_account +
+    " posts/day per account · min gap " + settings.min_gap_minutes + " min";
+  ["creativity", "formality", "tone"].forEach((k) => {
+    const el = $("persona-" + k);
+    if (document.activeElement !== el) el.value = settings["persona_" + k] || 50;
+  });
+  $("timeline").innerHTML = queue.length ? queue.map((it) =>
+    "<div class='tl-item'><span class='tl-time'>" + esc(it.scheduled_at) + "</span>" +
+    "<span>" + esc(it.title || it.text.slice(0, 70)) + "</span>" +
+    "<span class='tag'>" + esc(it.stage) + "</span></div>").join("")
+    : "<p class='hint'>Nothing scheduled yet — the timeline fills from your queue.</p>";
+  $("set-gap-2").value = settings.min_gap_minutes;
+  $("set-maxday-2").value = settings.max_per_day_per_account;
+}
+$("acc-search").addEventListener("input", () => renderV5().catch(() => {}));
+$("autopilot-switch").addEventListener("change", async (e) => {
+  if (e.target.checked && !confirm("Turn autopilot ON? Due QC-passed items will post by themselves, slowly, inside your posting windows.")) {
+    e.target.checked = false; return;
+  }
+  await api("/api/settings", "POST", { autopilot_enabled: e.target.checked ? 1 : 0 });
+  refreshAll();
+});
+$("save-persona").addEventListener("click", async () => {
+  await api("/api/settings", "POST", {
+    persona_creativity: parseInt($("persona-creativity").value, 10),
+    persona_formality: parseInt($("persona-formality").value, 10),
+    persona_tone: parseInt($("persona-tone").value, 10),
+  });
+  alert("Persona saved.");
+});
+$("save-settings-2").addEventListener("click", async () => {
+  await api("/api/settings", "POST", {
+    min_gap_minutes: parseInt($("set-gap-2").value, 10) || 0,
+    max_per_day_per_account: parseInt($("set-maxday-2").value, 10) || 0,
+  });
+  alert("Pacing saved."); refreshAll();
+});
+showPage(currentPage);

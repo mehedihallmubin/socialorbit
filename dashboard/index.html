@@ -25,7 +25,7 @@
     <svg class="logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-24 12 12)"/><circle cx="20.4" cy="7.6" r="1.4" fill="currentColor" stroke="none"/></svg>
     <div>
       <h1>SocialOrbit</h1>
-      <p id="status">Loading…</p>
+      <p class="version">v2.0.0 &bull; Open Source (MIT)</p><p id="status">Loading…</p>
     </div>
   </div>
   <div class="theme-picker" role="group" aria-label="Theme">
@@ -36,16 +36,39 @@
     <button type="button" class="swatch" data-theme-pick="royal-purple" title="Royal Purple" aria-label="Royal Purple theme"><i style="--a:#160b2e;--b:#a78bfa"></i>Royal Purple</button>
     <button type="button" class="swatch" data-theme-pick="emerald-noir" title="Emerald Noir" aria-label="Emerald Noir theme"><i style="--a:#04120d;--b:#10b981"></i>Emerald Noir</button>
   </div>
+  <div class="header-actions">
+    <button type="button" class="icon-btn" id="bell-btn" aria-label="Notifications">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>
+      <span class="bell-badge" id="bell-badge" hidden>0</span>
+    </button>
+    <button type="button" class="icon-btn" id="profile-btn" aria-label="Settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>
+    </button>
+  </div>
 </header>
 
 
+<div class="shell">
+<nav class="sidebar" aria-label="Main">
+<button type="button" class="nav-item" data-page="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Home</button>
+<button type="button" class="nav-item" data-page="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>Dashboard</button>
+<button type="button" class="nav-item" data-page="accounts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.6M17.8 15.3c2 .6 3.3 2.2 3.8 4.7"/></svg>Social Accounts</button>
+<button type="button" class="nav-item" data-page="content"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>Content</button>
+<button type="button" class="nav-item" data-page="analytics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analytics</button>
+<button type="button" class="nav-item" data-page="automation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>Automation</button>
+<button type="button" class="nav-item" data-page="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg>Settings</button>
+<button type="button" class="nav-item" data-page="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5A2.5 2.5 0 1 1 12 12v1"/><circle cx="12" cy="17" r=".5" fill="currentColor"/></svg>Help</button>
+</nav>
+<div class="content">
+<section class="welcome" data-home-only>
+  <svg class="logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-24 12 12)"/><circle cx="20.4" cy="7.6" r="1.4" fill="currentColor" stroke="none"/></svg>
+  <div><h2>Welcome to SocialOrbit</h2><p id="welcome-sub">Loading…</p></div>
+</section>
 <section class="stats" aria-label="Overview">
-  <div class="stat"><span class="stat-label">Accounts</span><strong id="stat-accounts">–</strong><span class="stat-sub" id="stat-enabled">– on</span></div>
-  <div class="stat"><span class="stat-label">Autopilot</span><strong id="stat-autopilot">–</strong><span class="stat-sub">posts by itself only when ON</span></div>
-  <div class="stat"><span class="stat-label">Queued posts</span><strong id="stat-queued">–</strong><span class="stat-sub">waiting to go out</span></div>
-  <div class="stat"><span class="stat-label">Scheduled</span><strong id="stat-scheduled">–</strong><span class="stat-sub">QC-passed pipeline items</span></div>
-  <div class="stat"><span class="stat-label">Unseen</span><strong id="stat-unseen">–</strong><span class="stat-sub">notifications to check</span></div>
-  <div class="stat stat-flow"><span class="stat-label">Workflow</span><div class="flow"><span>Research</span><i>→</i><span>Draft</span><i>→</i><span>QC</span><i>→</i><span>Schedule</span><i>→</i><span>Post</span></div><span class="stat-sub">human-paced, one account at a time</span></div>
+  <div class="stat"><span class="stat-label">Connected Accounts</span><strong id="stat-accounts">–</strong><span class="stat-sub" id="stat-enabled">– on</span></div>
+  <div class="stat"><span class="stat-label">Queued Posts</span><strong id="stat-queued">–</strong><span class="stat-sub"><span id="stat-scheduled">–</span> scheduled &bull; <span id="stat-unseen">–</span> unseen</span></div>
+  <div class="stat"><span class="stat-label">Autopilot Status</span><strong id="stat-autopilot">–</strong><span class="stat-sub">posts by itself only when ON</span></div>
+  <div class="stat"><span class="stat-label">AI Brain</span><strong id="stat-brain">Ready</strong><span class="stat-sub" id="stat-brain-sub">rules read before every run</span></div>
 </section>
 
 <main id="board">
@@ -64,6 +87,7 @@
       <form id="add-account">
         <input id="acc-name" placeholder="Name (e.g. Facebook)" required>
         <input id="acc-url" placeholder="https://www.facebook.com" required>
+        <input id="acc-category" placeholder="Category (optional, e.g. Brand)">
         <button type="submit">Add account</button>
       </form>
       <p class="hint">Add a site, click Open, log in once in the browser window. The login stays saved on this PC.</p>
@@ -80,7 +104,16 @@
     <div class="card-detail" data-detail="compose"><p>Write once, post now to the accounts you pick — sent slowly, like a person.</p><div class="chips"><span class="chip">Text + media</span><span class="chip">Pick accounts</span><span class="chip">One at a time</span></div><div class="detail-foot"><span class="detail-state" data-state="compose"></span><span class="detail-action">Click Open to manage</span></div></div>
     
     <div class="card-body" hidden>
+      <div class="editor-tools" role="toolbar" aria-label="Formatting">
+        <button type="button" class="small ghost" data-fmt="**">B</button>
+        <button type="button" class="small ghost" data-fmt="*">I</button>
+        <button type="button" class="small ghost" data-fmt="#">#</button>
+        <button type="button" class="small ghost" data-fmt="@">@</button>
+        <span class="char-count" id="char-count">0 characters</span>
+      </div>
       <textarea id="post-text" rows="4" placeholder="Write your post…"></textarea>
+      <div class="hashtags" id="hashtag-chips"></div>
+      <div class="dropzone" id="dropzone">Drag &amp; drop media here, or use the file picker below</div>
       <div class="row"><input type="file" id="post-media"></div>
       <div id="post-accounts" class="checklist"></div>
       <button id="send-post">Post now</button>
@@ -246,8 +279,92 @@
     </div>
   </section>
 </main>
+<section class="bottom-row" data-home-only>
+  <div class="panel"><h3>Quick Setup / Onboarding Guide</h3>
+    <button type="button" class="step" data-goto="accounts" data-open-card="accounts"><span>1. Connect Account</span><span class="step-state" id="step-1"></span></button>
+    <button type="button" class="step" data-goto="automation" data-open-card="brain"><span>2. Set up AI Brain</span><span class="step-state" id="step-2"></span></button>
+    <button type="button" class="step" data-goto="content" data-open-card="compose"><span>3. Compose First Post</span><span class="step-state" id="step-3"></span></button>
+  </div>
+  <div class="panel"><h3>Recent Activity / Log</h3><ul id="recent-activity" class="mini-list"></ul></div>
+  <div class="panel queue-preview"><h3>Total Preview / Queue</h3>
+    <div id="queue-preview-body"></div>
+    <button type="button" id="create-first-post">Create Your First Post</button>
+  </div>
+</section>
+<section class="page-panels">
+  <div class="panel wide" data-panel="accounts" hidden>
+    <h3>Connect New Account</h3>
+    <div class="platform-row" id="platform-row"></div>
+    <h3>Connected Accounts</h3>
+    <input id="acc-search" placeholder="Search accounts…">
+    <div class="table-wrap"><table class="acc-table"><thead><tr>
+      <th>Name</th><th>Status</th><th>Followers</th><th>Category</th><th>On / Off</th><th>Actions</th><th>Posts sent</th>
+    </tr></thead><tbody id="acc-table-body"></tbody></table></div>
+    <div class="panel-grid">
+      <div class="mini-panel"><h4>Quick Account Health</h4><p id="acc-health">–</p></div>
+      <div class="mini-panel"><h4>Permissions</h4><p>Logins stay in this PC's browser profile. SocialOrbit never sees or stores your passwords.</p></div>
+      <div class="mini-panel"><h4>API-Free</h4><p>No API keys, no developer account. Posting happens in the browser, human-paced.</p></div>
+    </div>
+  </div>
 
-<footer>SocialOrbit — open source (MIT). Your accounts, your PC, no API keys.</footer>
+  <div class="panel wide" data-panel="content" hidden>
+    <h3>AI Assist &amp; Brain Suggestions</h3>
+    <p class="hint" id="assist-niche">Set your Brain niche to get on-topic suggestions.</p>
+    <div class="hashtags" id="assist-hooks"></div>
+    <h4>Instant Post Preview</h4>
+    <div id="post-preview" class="post-preview">Start writing in Compose to preview your post.</div>
+    <label>Character meter <span class="meter"><i id="char-meter"></i></span></label>
+    <label>Hook strength <span class="meter"><i id="hook-meter"></i></span></label>
+    <p class="hint">Hook strength is a simple local check: short first line, a question or number, no banned words.</p>
+  </div>
+
+  <div class="panel wide" data-panel="automation" hidden>
+    <div class="row spread"><h3>Autopilot Mode</h3>
+      <label class="switch"><input type="checkbox" id="autopilot-switch"><span></span></label></div>
+    <p class="hint">When ON, due QC-passed items post by themselves inside your Brain windows. OFF by default.</p>
+    <h4>Visual Timeline / Queue Calendar</h4>
+    <div id="timeline" class="timeline"></div>
+    <div class="panel-grid">
+      <div class="mini-panel"><h4>Rule Settings</h4><p id="rule-summary">–</p>
+        <button type="button" class="small" data-goto="automation" data-open-card="autopilot">Edit rules</button></div>
+      <div class="mini-panel"><h4>AI Brain Persona Tuning</h4>
+        <label>Creativity <input type="range" min="0" max="100" id="persona-creativity"></label>
+        <label>Formality <input type="range" min="0" max="100" id="persona-formality"></label>
+        <label>Tone <input type="range" min="0" max="100" id="persona-tone"></label>
+        <button type="button" class="small" id="save-persona">Save persona</button></div>
+      <div class="mini-panel"><h4>Automated Activity Logs</h4><ul id="auto-log" class="mini-list"></ul></div>
+    </div>
+  </div>
+
+  <div class="panel wide" data-panel="settings" hidden>
+    <h3>Settings</h3>
+    <h4>Theme</h4><p class="hint">Pick a theme in the header — it is remembered on this PC.</p>
+    <h4>Autopilot defaults</h4>
+    <div class="row">
+      <label>Min gap per account (minutes)<input type="number" id="set-gap-2" min="0"></label>
+      <label>Max posts per day per account<input type="number" id="set-maxday-2" min="0"></label>
+      <button type="button" class="small" id="save-settings-2">Save pacing</button>
+    </div>
+    <h4>Data</h4><p class="hint">Everything is stored locally on this PC (SQLite + browser profiles). Nothing is uploaded.</p>
+  </div>
+
+  <div class="panel wide" data-panel="help" hidden>
+    <h3>Help</h3>
+    <ol class="help-list">
+      <li><strong>Connect an account</strong> — Social Accounts page, add a site, click Open, log in once.</li>
+      <li><strong>Set up the Brain</strong> — niche, hooks, banned words, posting windows.</li>
+      <li><strong>Research</strong> — add topics or RSS feeds; they are scored against your Brain.</li>
+      <li><strong>Pipeline</strong> — idea, draft, QC, schedule. QC failure blocks scheduling unless you override.</li>
+      <li><strong>Autopilot</strong> — turn ON only when ready; keep the PC on, sleep mode stops it.</li>
+      <li><strong>Analytics</strong> — log real numbers; nothing is estimated.</li>
+    </ol>
+    <p class="hint">Open source (MIT). Code and docs: <a href="https://github.com/mehedihallmubin/socialorbit" target="_blank" rel="noopener">github.com/mehedihallmubin/socialorbit</a></p>
+  </div>
+</section>
+</div></div>
+
+
+<footer><span>SocialOrbit — open source (MIT). Your accounts, your PC, no API keys.</span><span class="footer-links"><a href="https://github.com/mehedihallmubin/socialorbit" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/mehedihallmubin/socialorbit#readme" target="_blank" rel="noopener">Docs</a></span></footer>
 <script src="/app.js"></script>
 </body>
 </html>

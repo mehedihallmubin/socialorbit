@@ -209,7 +209,7 @@ class Dashboard:
                         )
                         return
                     account_id = dashboard.db.add_account(
-                        data["name"], data["url"]
+                        data["name"], data["url"], data.get("category") or ""
                     )
                     dashboard.db.log("Added account: %s" % data["name"])
                     self._send_json({"id": account_id})
@@ -228,6 +228,16 @@ class Dashboard:
                     dashboard.worker.enqueue(
                         {"type": "open", "account_id": account_id}
                     )
+                    self._send_json({"ok": True})
+
+                elif account_action == "category":
+                    account = dashboard.db.get_account(account_id)
+                    if not account:
+                        self._send_json({"error": "not found"}, status=404)
+                        return
+                    data = self._read_json()
+                    dashboard.db.set_account_category(
+                        account_id, data.get("category") or "")
                     self._send_json({"ok": True})
 
                 elif account_action == "delete":
@@ -297,14 +307,17 @@ class Dashboard:
                 elif path == "/api/settings":
                     data = self._read_json()
                     for key in ("autopilot_enabled", "min_gap_minutes",
-                                "max_per_day_per_account"):
+                                "max_per_day_per_account",
+                                "persona_creativity", "persona_formality",
+                                "persona_tone"):
                         if key in data:
                             value = data[key]
                             if key == "autopilot_enabled":
                                 value = "1" if value in (1, "1", True) else "0"
                             else:
                                 try:
-                                    value = str(max(0, int(value)))
+                                    cap = 100 if key.startswith("persona_") else 100000
+                                    value = str(min(cap, max(0, int(value))))
                                 except (TypeError, ValueError):
                                     self._send_json(
                                         {"error": key + " must be a number"},

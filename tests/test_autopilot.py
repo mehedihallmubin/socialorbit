@@ -271,5 +271,19 @@ class WorkerGateTest(unittest.TestCase):
         self.assertEqual(db.get_content_item(item_id)["stage"], "posted")
 
 
+class PersonaCategoryTest(unittest.TestCase):
+    def test_persona_defaults_and_category(self):
+        tmp = tempfile.mkdtemp()
+        db = DB(os.path.join(tmp, "test.db"))
+        settings = db.get_settings()
+        self.assertEqual(settings["persona_creativity"], "50")
+        db.set_setting("persona_tone", "80")
+        self.assertEqual(db.get_settings()["persona_tone"], "80")
+        aid = db.add_account("Page", "https://example.com", "Brand")
+        self.assertEqual(db.get_account(aid)["category"], "Brand")
+        db.set_account_category(aid, "Shop")
+        self.assertEqual(db.get_account(aid)["category"], "Shop")
+
+
 if __name__ == "__main__":
     unittest.main()

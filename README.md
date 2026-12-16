@@ -221,3 +221,15 @@ Run the tests before sending a change:
 Please never commit secrets, session files, databases or browser
 profiles - `.gitignore` already covers them. Logins belong only in
 the Chromium profile on your own PC.
+## Dashboard pages
+
+Sidebar navigation: Home, Dashboard, Social Accounts, Content, Analytics,
+Automation, Settings, Help. Home shows the welcome banner, live stat cards,
+the option-card grid, a Quick Setup guide, recent activity and a queue
+preview. Social Accounts has platform connect buttons and an accounts table
+(status, category, on/off, posts sent — followers are not collected, shown
+as —). Content adds an editor toolbar, Brain hashtag/hook suggestions,
+drag-and-drop media, instant preview and character/hook meters. Automation
+has the autopilot switch, queue timeline, rule summary and AI Brain persona
+sliders (creativity/formality/tone, saved in settings). Five premium themes:
+Dark, Light, Midnight Gold, Royal Purple, Emerald Noir.

@@ -124,16 +124,22 @@ class DB:
         # Migration: databases made by the build that removed
         # scheduling have no scheduled_at column. Add it back so the
         # schema is ready for when scheduling turns on.
+        acols = [r[1] for r in self.conn.execute("PRAGMA table_info(accounts)")]
+        if "category" not in acols:
+            self.conn.execute(
+                "ALTER TABLE accounts ADD COLUMN category TEXT NOT NULL DEFAULT ''")
+            self.conn.commit()
         cols = [r[1] for r in self.conn.execute("PRAGMA table_info(posts)")]
         if "scheduled_at" not in cols:
             self.conn.execute("ALTER TABLE posts ADD COLUMN scheduled_at TEXT")
             self.conn.commit()
 
     # -- accounts ------------------------------------------------------
-    def add_account(self, name, url):
+    def add_account(self, name, url, category=""):
         cur = self.conn.execute(
-            "INSERT INTO accounts (name, url, created_at) VALUES (?, ?, ?)",
-            (name.strip(), url.strip(), _now()),
+            "INSERT INTO accounts (name, url, category, created_at)"
+            " VALUES (?, ?, ?, ?)",
+            (name.strip(), url.strip(), (category or "").strip(), _now()),
         )
         self.conn.commit()
         return cur.lastrowid
@@ -154,6 +160,13 @@ class DB:
         self.conn.execute(
             "UPDATE accounts SET enabled = ? WHERE id = ?",
             (1 if enabled else 0, account_id),
+        )
+        self.conn.commit()
+
+    def set_account_category(self, account_id, category):
+        self.conn.execute(
+            "UPDATE accounts SET category = ? WHERE id = ?",
+            ((category or "").strip(), account_id),
         )
         self.conn.commit()
 

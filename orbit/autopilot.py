@@ -20,6 +20,10 @@ DEFAULT_SETTINGS = {
     "autopilot_enabled": "0",       # safety: OFF until the user turns it on
     "min_gap_minutes": "180",       # min gap between posts to one account
     "max_per_day_per_account": "3",  # daily cap per account
+    # AI Brain persona tuning (0-100), saved from Automation page
+    "persona_creativity": "50",
+    "persona_formality": "50",
+    "persona_tone": "50",
 }
 
 BRAIN_FIELDS = ("niche", "hooks", "banned", "windows", "notes")
